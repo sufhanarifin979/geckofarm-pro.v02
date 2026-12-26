@@ -29,6 +29,7 @@ import { motion } from 'motion/react';
 import { APP_LOGO_URL } from './constants';
 
 const Knowledge = lazy(() => import('./components/knowledge/Knowledge'));
+const FarmSimApp = lazy(() => import('./game/FarmSimApp'));
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -402,6 +403,7 @@ export default function App() {
                           <Route path="/export" element={<PageTransition><Export profile={profile} /></PageTransition>} />
                           <Route path="/settings" element={<PageTransition><Settings profile={profile} setProfile={setProfile} /></PageTransition>} />
                           <Route path="/help-center" element={<PageTransition><HelpCenter profile={profile} /></PageTransition>} />
+                          <Route path="/game/*" element={<PageTransition><FarmSimApp profile={profile} /></PageTransition>} />
                           <Route path="/admin" element={profile?.email === 'sufhan.arifin979@gmail.com' ? <PageTransition><AdminPanel /></PageTransition> : <Navigate to="/" replace />} />
                           <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>

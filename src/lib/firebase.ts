@@ -24,7 +24,7 @@ export const auth = getAuth(app);
 // experimentalAutoDetectLongPolling prevents [code=unavailable] WebChannel connection drop errors
 // in sandboxed iframe previews, corporate proxies, and mobile network transitions.
 let firestoreDb;
-const targetDbId = firebaseConfig?.firestoreDatabaseId || undefined;
+const targetDbId = (firebaseConfig as { firestoreDatabaseId?: string })?.firestoreDatabaseId || undefined;
 
 try {
   firestoreDb = initializeFirestore(app, {

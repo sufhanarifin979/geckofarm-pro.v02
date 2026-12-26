@@ -14,7 +14,8 @@ import {
   ChevronRight,
   ShieldCheck,
   Banknote,
-  HelpCircle
+  HelpCircle,
+  Gamepad2
 } from 'lucide-react';
 import { signOut } from '../lib/firebase';
 import { UserProfile } from '../types';
@@ -85,6 +86,12 @@ export default function Sidebar({
         { path: '/knowledge', label: 'Knowledge', icon: BookOpen },
         { path: '/morph-calculator', label: 'Genetic Calc', icon: Calculator },
         { path: '/export', label: 'Data Export', icon: Download },
+      ]
+    },
+    {
+      title: 'Simulation',
+      items: [
+        { path: '/game', label: 'Farm Sim', icon: Gamepad2 },
       ]
     }
   ];
@@ -180,7 +187,7 @@ export default function Sidebar({
               )}
               <div className="space-y-0.5">
                 {section.items.map((item) => {
-                  const isActive = location.pathname === item.path;
+                  const isActive = item.path === '/game' ? location.pathname.startsWith('/game') : location.pathname === item.path;
                   const isTourHighlight = onboardingHighlightPath === item.path;
                   return (
                       <Link
