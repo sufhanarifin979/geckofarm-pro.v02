@@ -4,6 +4,7 @@ import {createRoot} from 'react-dom/client';
 console.log("main.tsx: Module is loading...");
 
 import App from './App';
+import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 
 console.log("main.tsx: All imports done, attempting to render...");
@@ -18,7 +19,9 @@ console.log("main.tsx: Root element found, calling createRoot...");
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </StrictMode>,
 );
 

@@ -560,6 +560,25 @@ export function getGeckoDexCatalog(): DexCatalogItem[] {
     }
   ];
 
+  const resolveLocusDexCategory = (
+    locusId: string,
+    group?: string,
+    inheritance?: string
+  ): DexCatalogItem['category'] => {
+    if (group === 'albino') return 'Albino';
+    if (locusId === 'mack-snow' || locusId === 'tug-snow') return 'Snow';
+    if (
+      locusId === 'lemon-frost' ||
+      locusId === 'white-yellow' ||
+      locusId === 'enigma' ||
+      locusId === 'giant'
+    ) {
+      return 'Dominant';
+    }
+    if (inheritance === 'recessive') return 'Recessive';
+    return 'Dominant';
+  };
+
   const locusEntries: DexCatalogItem[] = [];
   for (const locus of LEOPARD_GECKO_LOCI) {
     const inhLabel = normalizeInheritance(
@@ -572,7 +591,7 @@ export function getGeckoDexCatalog(): DexCatalogItem[] {
     locusEntries.push({
       slug: locus.id,
       name: locus.name,
-      category: locus.group === 'albino' ? 'Albino' : locus.hasHealthRisk ? 'Special' : locus.inheritance === 'incomplete_dominant' ? 'Snow' : locus.inheritance === 'recessive' ? 'Recessive' : 'Dominant',
+      category: resolveLocusDexCategory(locus.id, locus.group, locus.inheritance),
       rarity: locus.hasHealthRisk ? 'Rare' : locus.inheritance === 'recessive' ? 'Uncommon' : 'Common',
       description: getEncyclopediaDescription(locus.id) || locus.gfpEncyclopediaNote,
       inheritanceLabel: inhLabel,
@@ -582,7 +601,7 @@ export function getGeckoDexCatalog(): DexCatalogItem[] {
       locusEntries.push({
         slug: locus.superFormId,
         name: locus.superFormName,
-        category: 'Snow',
+        category: 'Special',
         rarity: 'Rare',
         description: getEncyclopediaDescription(locus.superFormId) || `Bentuk homozigot dari ${locus.name}.`,
         inheritanceLabel: 'Incomplete Dominant (Homozigot)',

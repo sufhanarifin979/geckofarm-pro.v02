@@ -67,14 +67,14 @@ export const TIMER_PROFILES: Record<TimerProfileMode, TimerProfileConfig> = {
     },
     maleBreedCooldownMs: 1 * MIN,
     femaleBreedCooldownMs: 2 * MIN,
-    careDecayIntervalMs: 5 * MIN,
-    hungerDecayPerInterval: 4,
-    waterDecayPerInterval: 5,
-    loveDecayPerInterval: 2,
-    happinessDecayPerInterval: 3,
-    healthDecayWhenStarving: 3,
+    careDecayIntervalMs: 28.8 * MIN, // 50 intervals = exact 24 hours
+    hungerDecayPerInterval: 2,       // 0% FULL -> 100% hungry in exactly 24h
+    waterDecayPerInterval: 2,        // 100% FULL -> 0% empty in exactly 24h
+    loveDecayPerInterval: 1,         // -50% over 24h (cozy bond rhythm)
+    happinessDecayPerInterval: 1,    // -50% over 24h
+    healthDecayWhenStarving: 1,
     waterActionCooldownMs: 10 * 1000,
-    interactActionCooldownMs: 8 * 1000,
+    interactActionCooldownMs: 15 * 1000,
     feedActionCooldownMs: 10 * 1000,
     speedBoostReductionMs: 2 * MIN
   },
@@ -94,14 +94,14 @@ export const TIMER_PROFILES: Record<TimerProfileMode, TimerProfileConfig> = {
     },
     maleBreedCooldownMs: 30 * MIN,
     femaleBreedCooldownMs: 2 * HOUR,
-    careDecayIntervalMs: 30 * MIN,
-    hungerDecayPerInterval: 5,
-    waterDecayPerInterval: 6,
-    loveDecayPerInterval: 3,
-    happinessDecayPerInterval: 4,
-    healthDecayWhenStarving: 4,
+    careDecayIntervalMs: 28.8 * MIN, // 50 intervals = exact 24 hours
+    hungerDecayPerInterval: 2,       // 0% FULL -> 100% hungry in exactly 24h
+    waterDecayPerInterval: 2,        // 100% FULL -> 0% empty in exactly 24h
+    loveDecayPerInterval: 1,         // -50% over 24h (cozy bond rhythm)
+    happinessDecayPerInterval: 1,    // -50% over 24h
+    healthDecayWhenStarving: 1,
     waterActionCooldownMs: 30 * 1000,
-    interactActionCooldownMs: 20 * 1000,
+    interactActionCooldownMs: 30 * 1000,
     feedActionCooldownMs: 30 * 1000,
     speedBoostReductionMs: 30 * MIN
   }
@@ -127,7 +127,9 @@ export const ECONOMY_CONFIG = {
   // Energy costs
   pairingEnergyCost: 2,
   quizEnergyCost: 1,
-  marketRefreshEnergyCost: 1,
+  marketRefreshEnergyCost: 0,
+  marketRefreshCoinCost: 5,
+  marketRefreshLimitPerDay: 1,
   maxQuizPerDay: 3,
 
   // XP & Leveling
@@ -137,6 +139,8 @@ export const ECONOMY_CONFIG = {
   xpPerNewDex: 120,
   xpPerQuizCorrect: 25,
   xpPerSale: 15,
+  adoptionReleaseCoins: 5,
+  adoptionReleaseXp: 10,
   maxFarmLevel: 150,
   farmLevelUpCoins: 50,
   farmLevelUpEnergyBonus: 2,
@@ -166,7 +170,7 @@ export const ECONOMY_CONFIG = {
   marketRandomMaxFactor: 1.1,
   marketPriceRoundingStep: 5,
   marketPriceMultiplier: 1.65,
-  marketListingsPerDay: 4,
+  marketListingsPerDay: 6,
 
   // Rewards
   streakCoinsByDay: [35, 50, 65, 85, 110, 140, 220],

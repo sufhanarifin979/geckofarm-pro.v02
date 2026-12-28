@@ -424,6 +424,32 @@ export function reduceGameAction(
 
   const dayKey = getJakartaDayKey(safeNow);
 
+  // Seamless upgrade for existing same-day saves created when market had < 6 listings
+  if (
+    state.market.dayKey === dayKey &&
+    state.market.listings.length < ECONOMY_CONFIG.marketListingsPerDay
+  ) {
+    const regenerated = generateDailyMarket(
+      state.uid,
+      dayKey,
+      safeNow,
+      state.market.refreshCount ?? 0
+    );
+    const existingIds = new Set(state.market.listings.map(l => l.id));
+    const extras = regenerated
+      .filter(l => !existingIds.has(l.id))
+      .slice(0, ECONOMY_CONFIG.marketListingsPerDay - state.market.listings.length);
+    if (extras.length > 0) {
+      state = {
+        ...state,
+        market: {
+          ...state.market,
+          listings: [...state.market.listings, ...extras]
+        }
+      };
+    }
+  }
+
   switch (action.type) {
     case 'SYNC_TIME': {
       return { ok: true, message: 'Waktu tersinkron.', state };
@@ -473,6 +499,15 @@ export function reduceGameAction(
       let label = 'Pembersihan kandang';
       const nextInventory = { ...state.inventory };
 
+      if ((action.itemId === 'crickets_pack' || action.itemId === 'dubia_pack') && hunger >= 100) {
+        return {
+          ok: false,
+          error: `${gecko.name} sudah kenyang (Full)! Tunggu hingga mulai lapar sebelum memberi makan lagi.`,
+          message: `${gecko.name} sudah kenyang (Full)!`,
+          state
+        };
+      }
+
       if (action.itemId !== 'free_clean') {
         const qty = nextInventory[action.itemId] || 0;
         if (qty <= 0) {
@@ -492,7 +527,7 @@ export function reduceGameAction(
       }
 
       if (action.itemId === 'crickets_pack') {
-        hunger = Math.min(100, hunger + 35);
+        hunger = Math.min(100, hunger + 34);
         happiness = Math.min(100, happiness + 8);
         health = Math.min(100, health + 5);
         label = `Memberi Jangkrik ke ${gecko.name}`;
@@ -547,10 +582,19 @@ export function reduceGameAction(
 
       const timer = getActiveTimerConfig();
       const waterBefore = care.water;
-      const nextWater = Math.min(100, waterBefore + 32);
+      if (waterBefore >= 100) {
+        return {
+          ok: false,
+          error: `Air minum ${gecko.name} masih penuh (Full)!`,
+          message: `Air minum ${gecko.name} masih penuh (Full)!`,
+          state
+        };
+      }
+
+      const nextWater = Math.min(100, waterBefore + 34);
       const nextHealth = Math.min(100, care.health + (waterBefore < 90 ? 3 : 0));
       const nextHappiness = Math.min(100, care.happiness + (waterBefore < 95 ? 4 : 0));
-      const meaningful = waterBefore < 98;
+      const meaningful = waterBefore < 100;
 
       const updatedGecko: VirtualGecko = {
         ...gecko,
@@ -582,7 +626,7 @@ export function reduceGameAction(
       state = markActionProcessed(state, action.actionId, safeNow);
       return {
         ok: true,
-        message: meaningful ? `Water dish ${gecko.name} terisi (+${nextWater - waterBefore}%).` : `Water dish ${gecko.name} sudah penuh.`,
+        message: nextWater >= 100 ? `Water dish ${gecko.name} sudah penuh (Full)!` : `Water dish ${gecko.name} terisi (+${nextWater - waterBefore}%).`,
         state,
         petAction: { geckoId: gecko.id, action: 'water' }
       };
@@ -601,9 +645,9 @@ export function reduceGameAction(
 
       const timer = getActiveTimerConfig();
       const loveBefore = care.love;
-      const nextLove = Math.min(100, loveBefore + 18);
-      const nextHappiness = Math.min(100, care.happiness + (loveBefore < 95 ? 8 : 2));
-      const meaningful = loveBefore < 98;
+      const nextLove = Math.min(100, loveBefore + 25);
+      const nextHappiness = Math.min(100, care.happiness + (loveBefore < 100 ? 6 : 0));
+      const meaningful = loveBefore < 100;
 
       const updatedGecko: VirtualGecko = {
         ...gecko,
@@ -631,7 +675,7 @@ export function reduceGameAction(
       state = markActionProcessed(state, action.actionId, safeNow);
       return {
         ok: true,
-        message: meaningful ? `${gecko.name} senang! Love +${nextLove - loveBefore}%.` : `${gecko.name} sangat menyukaimu!`,
+        message: meaningful ? `${gecko.name} senang! Love +${nextLove - loveBefore}%.` : `${gecko.name} sangat menyukaimu (Love Full)!`,
         state,
         petAction: { geckoId: gecko.id, action: 'interact' }
       };
@@ -642,6 +686,15 @@ export function reduceGameAction(
       if (!gecko) return { ok: false, error: 'Gecko tidak ditemukan.', message: 'Gecko tidak ditemukan.', state };
 
       const care = normalizeGeckoCare(gecko.care);
+      if (care.hunger >= 100) {
+        return {
+          ok: false,
+          error: `${gecko.name} sudah kenyang (Full)! Tunggu hingga mulai lapar sebelum memberi makan lagi.`,
+          message: `${gecko.name} sudah kenyang (Full)!`,
+          state
+        };
+      }
+
       const cooldownUntil = care.feedCooldownUntilMs || 0;
       if (safeNow < cooldownUntil) {
         const waitSec = Math.ceil((cooldownUntil - safeNow) / 1000);
@@ -667,7 +720,7 @@ export function reduceGameAction(
       }
 
       const timer = getActiveTimerConfig();
-      const fullnessGain = chosenFood === 'dubia_pack' ? 55 : 35;
+      const fullnessGain = chosenFood === 'dubia_pack' ? 55 : 34;
       const healthGain = chosenFood === 'dubia_pack' ? 12 : 5;
       const happyGain = chosenFood === 'dubia_pack' ? 14 : 8;
       const loveGain = chosenFood === 'dubia_pack' ? 5 : 3;
@@ -1039,8 +1092,12 @@ export function reduceGameAction(
       const categoryXp = dexOutcome.completedCategories.reduce((sum, c) => sum + c.xp, 0);
       const totalDexCoins = dexOutcome.discoveryCoins + categoryCoins;
       const totalDexXp = dexOutcome.discoveryXp + categoryXp;
+      const hasAdoptedOutEgg = validEggs.length > 1;
+      const adoptionBonusCoins = hasAdoptedOutEgg ? ECONOMY_CONFIG.adoptionReleaseCoins : 0;
+      const adoptionBonusXp = hasAdoptedOutEgg ? ECONOMY_CONFIG.adoptionReleaseXp : 0;
+      const totalCoinsEarnedNow = totalDexCoins + adoptionBonusCoins;
 
-      // Permanently remove clutch so unchosen hatchling is discarded and choice cannot be undone
+      // Permanently remove clutch so unchosen hatchling is adopted out and choice cannot be undone
       const nextClutches = { ...state.clutches };
       delete nextClutches[clutch.id];
 
@@ -1048,8 +1105,8 @@ export function reduceGameAction(
         ...state,
         economy: {
           ...state.economy,
-          coins: state.economy.coins + totalDexCoins,
-          totalCoinsEarned: state.economy.totalCoinsEarned + totalDexCoins
+          coins: state.economy.coins + totalCoinsEarnedNow,
+          totalCoinsEarned: state.economy.totalCoinsEarned + totalCoinsEarnedNow
         },
         stats: {
           ...state.stats,
@@ -1062,9 +1119,12 @@ export function reduceGameAction(
         dexRewards: dexOutcome.nextDexRewards
       };
 
-      // Hatch XP & mission progress granted strictly ONCE (never doubled for 2 eggs)
-      state = addXp(state, ECONOMY_CONFIG.xpPerHatch + totalDexXp);
+      // Hatch XP & mission progress granted strictly ONCE; unchosen 2nd egg grants adoption release bonus
+      state = addXp(state, ECONOMY_CONFIG.xpPerHatch + totalDexXp + adoptionBonusXp);
       state = advanceMission(state, 'hatch', 1);
+      const adoptNotice = hasAdoptedOutEgg
+        ? ` · Telur ke-2 dilepas adopsi (+${adoptionBonusCoins} Coin, +${adoptionBonusXp} XP)`
+        : '';
       const catNotice = dexOutcome.completedCategories.length > 0
         ? ` · Kategori ${dexOutcome.completedCategories.map(c => c.category).join(', ')} selesai (+${categoryCoins} Coin)!`
         : '';
@@ -1072,8 +1132,8 @@ export function reduceGameAction(
         state,
         createLog(
           'hatch',
-          `Menyimpan ${savedBaby.name} (${savedBaby.displayMorph} · ${savedBaby.rarity}) dari clutch ${clutch.sireName} × ${clutch.damName}${dexOutcome.discoveryCoins > 0 ? ` · Dex baru +${dexOutcome.discoveryCoins} Coin!` : ''}${catNotice}`,
-          totalDexCoins,
+          `Menyimpan ${savedBaby.name} (${savedBaby.displayMorph} · ${savedBaby.rarity}) dari clutch ${clutch.sireName} × ${clutch.damName}${adoptNotice}${dexOutcome.discoveryCoins > 0 ? ` · Dex baru +${dexOutcome.discoveryCoins} Coin!` : ''}${catNotice}`,
+          totalCoinsEarnedNow,
           0,
           safeNow,
           action.actionId
@@ -1082,7 +1142,7 @@ export function reduceGameAction(
       state = markActionProcessed(state, action.actionId, safeNow);
       return {
         ok: true,
-        message: `${savedBaby.name} (${savedBaby.displayMorph}) disimpan ke koleksi!${dexOutcome.discoveryCoins > 0 ? ` Dex baru: +${dexOutcome.discoveryCoins} Coin.` : ''}${catNotice}`,
+        message: `${savedBaby.name} (${savedBaby.displayMorph}) disimpan ke koleksi!${hasAdoptedOutEgg ? ` Telur ke-2 dilepas adopsi (+${adoptionBonusCoins} Coin, +${adoptionBonusXp} XP).` : ''}${dexOutcome.discoveryCoins > 0 ? ` Dex baru: +${dexOutcome.discoveryCoins} Coin.` : ''}${catNotice}`,
         state,
         hatchedGeckos: [savedBaby]
       };
@@ -1386,15 +1446,31 @@ export function reduceGameAction(
     }
 
     case 'REFRESH_MARKET': {
-      if (state.economy.energy < ECONOMY_CONFIG.marketRefreshEnergyCost) {
-        return { ok: false, error: 'Energy tidak cukup untuk refresh market.', message: 'Energy kurang.', state };
+      const usedRefreshes = state.market.refreshCount ?? 0;
+      if (usedRefreshes >= ECONOMY_CONFIG.marketRefreshLimitPerDay) {
+        return {
+          ok: false,
+          error: `Batas refresh market harian (${ECONOMY_CONFIG.marketRefreshLimitPerDay}×/hari) sudah terpakai.`,
+          message: 'Refresh harian habis.',
+          state
+        };
       }
-      const nextRefreshCount = (state.market.refreshCount ?? 0) + 1;
+      const refreshCost = ECONOMY_CONFIG.marketRefreshCoinCost;
+      if (state.economy.coins < refreshCost) {
+        return {
+          ok: false,
+          error: `Coin tidak cukup untuk refresh market (butuh ${refreshCost} Coin).`,
+          message: 'Coin kurang.',
+          state
+        };
+      }
+      const nextRefreshCount = usedRefreshes + 1;
       state = {
         ...state,
         economy: {
           ...state.economy,
-          energy: state.economy.energy - ECONOMY_CONFIG.marketRefreshEnergyCost
+          coins: state.economy.coins - refreshCost,
+          totalCoinsSpent: state.economy.totalCoinsSpent + refreshCost
         },
         market: {
           dayKey,
@@ -1402,9 +1478,19 @@ export function reduceGameAction(
           refreshCount: nextRefreshCount
         }
       };
-      state = pushLog(state, createLog('system', 'Daftar indukan Market virtual diperbarui.', 0, -ECONOMY_CONFIG.marketRefreshEnergyCost, safeNow, action.actionId));
+      state = pushLog(
+        state,
+        createLog(
+          'system',
+          `Daftar indukan Market virtual diperbarui (-${refreshCost} Coin).`,
+          -refreshCost,
+          0,
+          safeNow,
+          action.actionId
+        )
+      );
       state = markActionProcessed(state, action.actionId, safeNow);
-      return { ok: true, message: 'Market virtual berhasil di-refresh.', state };
+      return { ok: true, message: `Market virtual berhasil di-refresh (-${refreshCost} Coin).`, state };
     }
 
     case 'ANSWER_QUIZ': {

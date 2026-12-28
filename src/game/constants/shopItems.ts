@@ -29,7 +29,7 @@ export const SHOP_ITEMS: ShopItemDefinition[] = [
     description: 'Pakan harian seimbang (1× beli langsung masuk 5 stok ke inventori).',
     price: 20,
     packSize: 5,
-    effectNote: '1 beli = 5 stok · +35 Hunger · +8 Happiness · +5 Health'
+    effectNote: '1 beli = 5 stok · -34% Hunger (maks 3/hari) · +8 Happiness · +5 Health'
   },
   {
     id: 'dubia_pack',
@@ -100,7 +100,7 @@ export const SHOP_ITEMS: ShopItemDefinition[] = [
     id: 'electrolyte_drink',
     name: 'Energy Refill Pack',
     category: 'energy',
-    description: 'Memulihkan Energy untuk aktivitas pairing, kuis, atau refresh market.',
+    description: 'Memulihkan Energy untuk aktivitas pairing atau kuis.',
     price: 50,
     effectNote: '+3 Energy (tidak melebihi kapasitas maksimal)'
   },

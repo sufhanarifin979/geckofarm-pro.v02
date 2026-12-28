@@ -402,7 +402,7 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
     <div className="space-y-8 animate-in fade-in duration-500 overflow-hidden pb-20 max-w-5xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-black dark:text-black tracking-tight">Morph Calculator Pro</h1>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Morph Calculator Pro</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-3">Professional Breeder-Grade Inheritance Calculator.</p>
           
           {/* Species Toggle */}
@@ -704,7 +704,7 @@ function ParentCard({ parent, type, onClick }: { parent: GeneticState; type: str
       <div className="flex items-center justify-between mb-6">
         <div>
           <span className={`text-[10px] font-black uppercase tracking-widest ${type === 'Sire' ? 'text-blue-500' : 'text-pink-500'}`}>{type} Parent</span>
-          <h4 className="text-2xl font-black text-black dark:text-black uppercase leading-none">Indukan {type === 'Sire' ? 'Jantan' : 'Betina'}</h4>
+          <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase leading-none">Indukan {type === 'Sire' ? 'Jantan' : 'Betina'}</h4>
         </div>
         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${type === 'Sire' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-pink-500 text-white shadow-lg shadow-pink-500/20'}`}>
           {type === 'Sire' ? <Zap size={24} /> : <Dna size={24} />}

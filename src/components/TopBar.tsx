@@ -1,8 +1,9 @@
-import { Bell, User as UserIcon, Settings, Edit2, Menu, ChevronLeft, Crown, Download } from 'lucide-react';
+import { Bell, User as UserIcon, Settings, Edit2, Menu, ChevronLeft, Crown, Download, Sun, Moon } from 'lucide-react';
 import { UserProfile } from '../types';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useNotifications } from '../context/NotificationContext';
+import { useTheme } from '../context/ThemeContext';
 import NotificationCenter from './NotificationCenter';
 
 interface TopBarProps {
@@ -17,6 +18,7 @@ export default function TopBar({ profile, isSidebarCollapsed, onToggleSidebar, o
   const [showInstallBtn, setShowInstallBtn] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const { unreadCount } = useNotifications();
+  const { resolvedTheme, toggleLightDark } = useTheme();
 
   useEffect(() => {
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -79,6 +81,17 @@ export default function TopBar({ profile, isSidebarCollapsed, onToggleSidebar, o
             <span className="hidden xs:inline">Install</span>
           </button>
         )}
+
+        {/* Quick Light / Dark Mode Toggle */}
+        <button
+          type="button"
+          onClick={toggleLightDark}
+          className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 shadow-sm text-slate-600 hover:text-emerald-500 hover:border-emerald-200 hover:shadow-md active:scale-95 transition-all cursor-pointer"
+          title={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          aria-label={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        >
+          {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
 
         {/* Smart Reminder / Notification Bell */}
         <div className="relative">

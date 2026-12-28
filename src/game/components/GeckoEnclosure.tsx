@@ -629,7 +629,8 @@ export default function GeckoEnclosure({
                 WATER
               </span>
             </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0">
+            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0 inline-flex items-center gap-1">
+              {stats.water >= 100 && <span className="text-[10px] font-bold text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded">FULL</span>}
               {stats.water}%
             </span>
           </div>
@@ -653,7 +654,9 @@ export default function GeckoEnclosure({
             className={`w-full min-h-[44px] px-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors ${
               waterCooldownSec > 0
                 ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                : 'bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white'
+                : stats.water >= 100
+                  ? 'bg-sky-100 hover:bg-sky-200 text-sky-800'
+                  : 'bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white'
             }`}
           >
             {waterCooldownSec > 0 ? `${waterCooldownSec}d` : 'ADD WATER'}
@@ -669,7 +672,8 @@ export default function GeckoEnclosure({
                 LOVE
               </span>
             </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0">
+            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0 inline-flex items-center gap-1">
+              {stats.love >= 100 && <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">FULL</span>}
               {stats.love}%
             </span>
           </div>
@@ -700,7 +704,7 @@ export default function GeckoEnclosure({
           </button>
         </div>
 
-        {/* C. HUNGER (higher = hungrier; drops when FEEDING is pressed) */}
+        {/* C. HUNGER (0% = FULL, rises to 100% hungry over 24h; drops when FEEDING is pressed) */}
         <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
@@ -709,7 +713,8 @@ export default function GeckoEnclosure({
                 HUNGER
               </span>
             </div>
-            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0">
+            <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums shrink-0 inline-flex items-center gap-1">
+              {stats.hunger <= 0 && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">FULL</span>}
               {stats.hunger}%
             </span>
           </div>
@@ -733,9 +738,11 @@ export default function GeckoEnclosure({
             className={`w-full min-h-[44px] px-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap transition-colors ${
               feedCooldownSec > 0
                 ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
-                : totalFood === 0
-                  ? 'bg-slate-700 hover:bg-slate-800 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white'
+                : stats.hunger <= 0
+                  ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'
+                  : totalFood === 0
+                    ? 'bg-slate-700 hover:bg-slate-800 text-white'
+                    : 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white'
             }`}
           >
             {feedCooldownSec > 0 ? `${feedCooldownSec}d` : 'FEEDING'}

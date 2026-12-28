@@ -494,24 +494,35 @@ export default function GameShopPage({ state, dispatch }: GameShopPageProps) {
       )}
 
       {/* 8. Daily Breeder Market Tab */}
-      {tab === 'market' && (
+      {tab === 'market' && (() => {
+        const usedRefreshes = state.market.refreshCount ?? 0;
+        const refreshesLeft = Math.max(0, ECONOMY_CONFIG.marketRefreshLimitPerDay - usedRefreshes);
+        const refreshCost = ECONOMY_CONFIG.marketRefreshCoinCost;
+        const enoughCoinsForRefresh = state.economy.coins >= refreshCost;
+        const canRefreshMarket = !isRefreshing && refreshesLeft > 0 && enoughCoinsForRefresh;
+
+        return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-slate-600 tabular-nums">
-              Rotasi harian WIB ({state.market.dayKey}) · Tepat {state.market.listings.length} gecko Adult · Sisa slot rack: {state.farm.rackSlots - Object.keys(state.geckos).length}.
+              Rotasi harian WIB ({state.market.dayKey}) · Tepat {state.market.listings.length} gecko Adult · Sisa refresh: {refreshesLeft}/{ECONOMY_CONFIG.marketRefreshLimitPerDay} · Sisa slot rack: {state.farm.rackSlots - Object.keys(state.geckos).length}.
             </p>
             <button
               type="button"
-              disabled={isRefreshing || state.economy.energy < ECONOMY_CONFIG.marketRefreshEnergyCost}
+              disabled={!canRefreshMarket}
               onClick={handleRefreshMarket}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors ${
-                !isRefreshing && state.economy.energy >= ECONOMY_CONFIG.marketRefreshEnergyCost
+              className={`px-4 py-2 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors tabular-nums ${
+                canRefreshMarket
                   ? 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'
                   : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
               }`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh ({ECONOMY_CONFIG.marketRefreshEnergyCost} Energy)
+              {refreshesLeft <= 0
+                ? `Refresh Habis (0/${ECONOMY_CONFIG.marketRefreshLimitPerDay})`
+                : !enoughCoinsForRefresh
+                  ? `Coin Kurang (${refreshCost} Coin)`
+                  : `Refresh (${refreshCost} Coin)`}
             </button>
           </div>
 
@@ -599,7 +610,8 @@ export default function GameShopPage({ state, dispatch }: GameShopPageProps) {
             })}
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Custom Purchase Confirmation Modal (avoids window.confirm) */}
       {pendingPurchase && (

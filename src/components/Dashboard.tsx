@@ -10,7 +10,9 @@ import {
   AlertCircle,
   Bell,
   Flame,
-  Crown
+  Crown,
+  ArrowUpRight,
+  Megaphone
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { db } from '../lib/firebase';
@@ -278,62 +280,124 @@ export default function Dashboard({ profile }: DashboardProps) {
 
         {/* Sidebar Tools */}
         <div className="flex flex-col gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col gap-6 h-full min-h-[400px]">
-            <div>
-              <h3 className="text-xs font-black uppercase text-slate-600 tracking-widest mb-1.5">News & Advertisements</h3>
-              <p className="text-[10px] text-slate-400 font-medium leading-relaxed">Terhubung dengan komunitas dan partner eksklusif kami.</p>
-            </div>
-            
-            <div className="flex-1 flex flex-col gap-4">
-              {/* Faunary.id - Minimal Row Layout */}
-              <a 
-                href="https://faunary.id" 
-                target="_blank" 
+          {/* News & Advertisements */}
+          <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+                  News & Advertisements
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                  Informasi terbaru, official partners, dan promosi pilihan untuk komunitas breeder.
+                </p>
+              </div>
+              <a
+                href="https://wa.me/6285777719980?text=Halo%20Admin%20Gecko%20Farm%20Pro%2C%20saya%20tertarik%20pasang%20iklan%20banner."
+                target="_blank"
                 rel="noopener noreferrer"
-                className="bg-slate-900 rounded-xl overflow-hidden group cursor-pointer hover:shadow-lg transition-all block"
+                className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0 inline-flex items-center gap-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
               >
-                <div className="flex items-center p-3 gap-3">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden bg-white shrink-0 border border-white/5">
-                    <img 
-                      src="https://i.ibb.co.com/1YW3MJW6/IMG-20260506-WA0017.png" 
-                      alt="Faunary" 
-                      className="w-full h-full object-contain"
-                      referrerPolicy="no-referrer"
-                    />
+                Pasang Iklan
+                <ArrowUpRight size={13} />
+              </a>
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {/* Official Partner: Faunary.id */}
+              <a
+                href="https://faunary.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group bg-slate-900 hover:bg-slate-800 rounded-xl p-3.5 flex items-center gap-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <div className="w-12 h-12 rounded-lg overflow-hidden bg-white shrink-0 flex items-center justify-center p-1">
+                  <img
+                    src="https://i.ibb.co.com/1YW3MJW6/IMG-20260506-WA0017.png"
+                    alt="Logo Faunary.id"
+                    className="w-full h-full object-contain"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold text-emerald-400 leading-none">
+                    Official Partner
+                  </p>
+                  <h4 className="text-sm font-bold text-white tracking-tight mt-1 truncate">
+                    Faunary.id
+                  </h4>
+                  <p className="text-xs text-slate-300 leading-snug mt-0.5 truncate">
+                    Reptile Management Platform Indonesia
+                  </p>
+                </div>
+                <ArrowUpRight
+                  size={16}
+                  className="text-slate-400 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0"
+                />
+              </a>
+
+              <div className="border-t border-slate-100" />
+
+              {/* Featured Sponsor Product: Octa Rise */}
+              <a
+                href="https://s.shopee.co.id/40jBnXJN8V"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-stretch gap-3.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <div className="w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 shrink-0">
+                  <img
+                    src="/assets/aistudio/IMG-20261227-WA0016_4b16be71.jpg"
+                    alt="Octa Rise Kalsium Reptil 250g"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                </div>
+                <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500 leading-tight">
+                      <span className="font-semibold text-orange-600">Shopee Partner</span>
+                      <span className="mx-1.5 text-slate-300" aria-hidden="true">·</span>
+                      <span>Suplemen</span>
+                    </p>
+                    <h4 className="text-sm font-bold text-slate-900 leading-snug mt-1 group-hover:text-emerald-700 transition-colors">
+                      Octa Rise Kalsium Reptil 250g
+                    </h4>
+                    <p className="text-xs text-slate-500 leading-relaxed mt-1 line-clamp-3">
+                      Kalsium, multivitamin, dan Vitamin D3 untuk gecko, bearded dragon, dan kura-kura.
+                    </p>
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <h4 className="text-[9px] font-black text-white uppercase tracking-wider">Faunary.id</h4>
-                      <span className="text-[6px] bg-emerald-500/20 text-emerald-400 px-1 rounded-sm font-bold uppercase">Official Partner</span>
-                    </div>
-                    <p className="text-[8px] text-slate-400 font-medium leading-tight">Reptile Management Platform Indonesia</p>
-                  </div>
+                  <span className="text-xs font-semibold text-slate-900 group-hover:text-emerald-700 inline-flex items-center gap-1 mt-2 transition-colors">
+                    Lihat di Shopee
+                    <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </span>
                 </div>
               </a>
 
-              {/* Octa Pulse Ad - Minimal Card */}
-              <a 
-                href="https://s.shopee.co.id/AUqbwRBlf1" 
-                target="_blank" 
+              <div className="border-t border-slate-100" />
+
+              {/* Reserved Sponsor Banner Slot (swap with <img className="w-full h-full object-cover" /> when ready) */}
+              <a
+                href="https://wa.me/6285777719980?text=Halo%20Admin%20Gecko%20Farm%20Pro%2C%20saya%20mau%20booking%20slot%20banner%20iklan%201200x400."
+                target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white rounded-xl overflow-hidden border border-slate-100 group cursor-pointer hover:shadow-sm transition-all block"
+                className="group w-full aspect-[16/6] rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-emerald-400 transition-colors flex flex-col items-center justify-center gap-1.5 px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
-                <div className="relative aspect-[16/10] bg-slate-50 overflow-hidden">
-                   <img 
-                     src="https://i.ibb.co.com/ZpB3MLQP/IMG-20260419-173717.png" 
-                     alt="Octa Pulse" 
-                     className="w-full h-full object-contain p-2 group-hover:scale-105 transition-all duration-500"
-                     referrerPolicy="no-referrer"
-                   />
-                   <div className="absolute top-2 right-2 bg-orange-500 px-1.5 py-0.5 rounded text-[6px] font-black text-white uppercase tracking-widest shadow-sm">Shopee Partner</div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 group-hover:text-emerald-800 transition-colors">
+                  <Megaphone size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
+                  <span>Slot Banner Iklan Tersedia</span>
                 </div>
-                <div className="p-3 bg-slate-50/30">
-                  <h4 className="text-[9px] font-black text-slate-800 uppercase tracking-tight leading-tight">OCTA PULSE KALSIUM & MULTI VITAMIN</h4>
-                  <p className="text-[8px] text-slate-400 mt-0.5">Nutrisi lengkap untuk kesehatan reptil.</p>
-                </div>
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  Rasio 16:6 (ideal 1200 × 450 px) · Klik untuk kerja sama
+                </p>
               </a>
             </div>
-          </div>
+          </section>
  
           {/* GECKOFARM PRO BREEDERS SHOWCASE (FAUNARY STYLE WITH PROMINENT CIRCULAR LOGOS) */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm text-center">

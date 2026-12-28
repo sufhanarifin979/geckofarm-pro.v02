@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { X, AlertTriangle, HelpCircle, Check, Egg } from 'lucide-react';
+import { ECONOMY_CONFIG } from '../constants/economyConfig';
 import { LOCUS_MAP } from '../genetics/lociRegistry';
 import { VirtualClutch, VirtualRarity } from '../types';
 import GeckoAvatar from './GeckoAvatar';
@@ -85,7 +86,7 @@ export default function EggHatchModal({
                     : 'Pilih 1 Hatchling untuk Disimpan'}
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Setiap pairing menetaskan 2 telur, tetapi Anda hanya dapat menyimpan 1 ekor ke koleksi. Pilihan bersifat permanen.
+                  Setiap pairing menetaskan 2 telur, dan Anda menyimpan 1 ekor ke koleksi. Telur ke-2 otomatis dilepas / dijual adopsi (+{ECONOMY_CONFIG.adoptionReleaseCoins} Coin, +{ECONOMY_CONFIG.adoptionReleaseXp} XP). Pilihan bersifat permanen.
                 </p>
               </div>
               <button
@@ -155,6 +156,8 @@ export default function EggHatchModal({
                             <>
                               <Check className="w-3.5 h-3.5" /> Dipilih
                             </>
+                          ) : selectedEggId && eggs.length > 1 ? (
+                            `Lepas Adopsi (+${ECONOMY_CONFIG.adoptionReleaseCoins} Coin, +${ECONOMY_CONFIG.adoptionReleaseXp} XP)`
                           ) : (
                             'Klik untuk pilih'
                           )}
@@ -238,7 +241,9 @@ export default function EggHatchModal({
             <div className="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-xs text-slate-500">
                 {selectedEggId
-                  ? 'Hatchling yang tidak dipilih akan dilepas permanen.'
+                  ? eggs.length > 1
+                    ? `Hatchling yang tidak dipilih akan dilepas / dijual adopsi (+${ECONOMY_CONFIG.adoptionReleaseCoins} Coin, +${ECONOMY_CONFIG.adoptionReleaseXp} XP).`
+                    : 'Pilihan bersifat permanen.'
                   : 'Tutup sementara aman — hasil kedua telur tidak akan diacak ulang.'}
               </p>
 

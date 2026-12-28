@@ -33,7 +33,8 @@ import {
   ChevronRight,
   Smartphone,
   Circle,
-  Award
+  Award,
+  X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
@@ -128,6 +129,7 @@ export default function GeneticsGuide({
   // Class Evaluations State
   const [evaluations, setEvaluations] = useState<ClassEvaluationData[]>(STARTER_CLASS_EVALUATIONS);
   const [selectedEvaluation, setSelectedEvaluation] = useState<ClassEvaluationData | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<{ url: string; caption?: string } | null>(null);
 
   // Quiz & Glossary Reader State
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
@@ -140,6 +142,15 @@ export default function GeneticsGuide({
   useEffect(() => {
     setProgress(getLearningProgress(profile?.uid));
   }, [profile?.uid]);
+
+  useEffect(() => {
+    if (!zoomedImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedImage]);
 
   const starterMetaList: GeneticsGuideMeta[] = useMemo(
     () =>
@@ -747,6 +758,13 @@ export default function GeneticsGuide({
     const savedQuiz = selectedGuideMeta.id ? progress.quizResults[selectedGuideMeta.id] : undefined;
     const quizQuestions = selectedGuideBody?.quiz || [];
     const allAnswered = quizQuestions.length > 0 && quizQuestions.every(q => selectedAnswers[q.id] !== undefined);
+    const starterFallback = selectedGuideMeta.id
+      ? STARTER_GENETICS_GUIDES.find(s => s.id === selectedGuideMeta.id)
+      : undefined;
+    const effectiveCoverImageUrl = selectedGuideMeta.coverImageUrl || starterFallback?.coverImageUrl || '';
+    const effectiveImageCaption = selectedGuideMeta.imageCaption || starterFallback?.imageCaption || '';
+    const effectiveDiagramImageUrl = selectedGuideBody?.diagramImageUrl || starterFallback?.diagramImageUrl || '';
+    const effectiveDiagramCaption = selectedGuideBody?.diagramCaption || starterFallback?.diagramCaption || '';
 
     return (
       <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
@@ -869,19 +887,33 @@ export default function GeneticsGuide({
           </div>
 
           {/* Optional Cover Image */}
-          {selectedGuideMeta.coverImageUrl && (
-            <div className="border-b border-slate-100 bg-slate-50 p-4 sm:p-6">
-              <img
-                src={selectedGuideMeta.coverImageUrl}
-                alt={selectedGuideMeta.title}
-                className="w-full max-h-80 object-contain rounded-2xl mx-auto"
-                referrerPolicy="no-referrer"
-              />
-              {selectedGuideMeta.imageCaption && (
-                <p className="text-center text-xs text-slate-500 mt-2 font-medium">
-                  {selectedGuideMeta.imageCaption}
+          {effectiveCoverImageUrl && (
+            <div className="border-b border-slate-100 bg-slate-50 p-4 sm:p-6 space-y-2">
+              <button
+                type="button"
+                onClick={() => setZoomedImage({ url: effectiveCoverImageUrl, caption: effectiveImageCaption || selectedGuideMeta.title })}
+                className="group relative block w-full rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm hover:border-emerald-400 transition-all cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                title="Klik untuk memperbesar gambar"
+              >
+                <img
+                  src={effectiveCoverImageUrl}
+                  alt={effectiveImageCaption || selectedGuideMeta.title}
+                  className="w-full max-h-[540px] object-contain mx-auto"
+                  referrerPolicy="no-referrer"
+                />
+              </button>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-1">
+                {effectiveImageCaption ? (
+                  <p className="text-center sm:text-left text-xs text-slate-600 font-semibold">
+                    {effectiveImageCaption}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <p className="text-center sm:text-right text-[11px] text-slate-400 font-medium">
+                  Klik gambar untuk memperbesar
                 </p>
-              )}
+              </div>
             </div>
           )}
 
@@ -913,19 +945,33 @@ export default function GeneticsGuide({
               </div>
 
               {/* Optional Diagram Inside Lesson */}
-              {selectedGuideBody?.diagramImageUrl && (
-                <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
-                  <img
-                    src={selectedGuideBody.diagramImageUrl}
-                    alt={selectedGuideBody.diagramCaption || 'Diagram Genetika'}
-                    className="w-full max-h-80 object-contain rounded-2xl mx-auto"
-                    referrerPolicy="no-referrer"
-                  />
-                  {selectedGuideBody.diagramCaption && (
-                    <p className="text-center text-xs text-slate-500 font-medium">
-                      {selectedGuideBody.diagramCaption}
+              {effectiveDiagramImageUrl && (
+                <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setZoomedImage({ url: effectiveDiagramImageUrl, caption: effectiveDiagramCaption || 'Diagram Genetika' })}
+                    className="group relative block w-full rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm hover:border-emerald-400 transition-all cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    title="Klik untuk memperbesar gambar"
+                  >
+                    <img
+                      src={effectiveDiagramImageUrl}
+                      alt={effectiveDiagramCaption || 'Diagram Genetika'}
+                      className="w-full max-h-[540px] object-contain mx-auto"
+                      referrerPolicy="no-referrer"
+                    />
+                  </button>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-1">
+                    {effectiveDiagramCaption ? (
+                      <p className="text-center sm:text-left text-xs text-slate-600 font-semibold">
+                        {effectiveDiagramCaption}
+                      </p>
+                    ) : (
+                      <span />
+                    )}
+                    <p className="text-center sm:text-right text-[11px] text-slate-400 font-medium">
+                      Klik gambar untuk memperbesar
                     </p>
-                  )}
+                  </div>
                 </div>
               )}
 
@@ -1284,6 +1330,43 @@ export default function GeneticsGuide({
           onClose={() => setIsPremiumModalOpen(false)}
           profile={profile}
         />
+
+        {/* Lightbox Zoom Modal for Infographic Images */}
+        {zoomedImage && (
+          <div
+            className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-6"
+            onClick={() => setZoomedImage(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomedImage.caption || 'Pratinjau Gambar Materi'}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomedImage(null)}
+              className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Tutup pratinjau gambar"
+            >
+              <X size={20} />
+            </button>
+
+            <div
+              className="max-w-6xl w-full max-h-[88vh] flex flex-col items-center gap-3 overflow-auto"
+              onClick={e => e.stopPropagation()}
+            >
+              <img
+                src={zoomedImage.url}
+                alt={zoomedImage.caption || 'Gambar Materi'}
+                className="max-w-full max-h-[80vh] w-auto h-auto object-contain rounded-xl shadow-2xl bg-white"
+                referrerPolicy="no-referrer"
+              />
+              {zoomedImage.caption && (
+                <p className="text-center text-xs sm:text-sm text-slate-200 font-semibold px-4">
+                  {zoomedImage.caption}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

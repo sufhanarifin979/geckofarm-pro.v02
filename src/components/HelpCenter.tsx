@@ -15,7 +15,8 @@ import {
   LayoutDashboard,
   Thermometer,
   Download,
-  GraduationCap
+  GraduationCap,
+  Gamepad2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { UserProfile } from '../types';
@@ -319,6 +320,45 @@ export default function HelpCenter({ profile }: HelpCenterProps) {
           id: 'exp-5',
           question: 'Bagaimana melakukan Backup Database?',
           answer: 'Gunakan tab "Database" untuk melakukan ekspor basis data cadangan lengkap dalam format JSON. File ini dapat Anda simpan secara lokal untuk menjaga keamanan arsip data farm Anda secara mandiri.'
+        }
+      ]
+    },
+    {
+      id: 'farm-sim',
+      title: 'Farm Sim',
+      description: 'Simulasi ternak gecko virtual, genetika, dan Gecko Dex',
+      icon: Gamepad2,
+      color: 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20',
+      items: [
+        {
+          id: 'sim-1',
+          question: 'Apa itu Farm Sim dan bagaimana cara memainkannya?',
+          answer: 'Farm Sim adalah mode simulasi interaktif di dalam Gecko Farm Pro untuk merawat, menyilangkan, dan mengoleksi Leopard Gecko virtual menggunakan mekanisme genetika realistis (Dominant, Incomplete Dominant, Recessive, dan Polygenic) lengkap dengan ekonomi Gecko Coin dan Energy harian.'
+        },
+        {
+          id: 'sim-2',
+          question: 'Bagaimana sistem perawatan harian (Hunger, Water, Love & Interact)?',
+          answer: '• Hunger: 0% berarti FULL (kenyang) dan naik bertahap hingga 100% dalam 24 jam (sekitar 3 jangkrik per hari untuk kembali penuh).\n• Water: 100% berarti penuh dan turun hingga 0% dalam 24 jam.\n• Love & Interact: Menekan Interact menaikkan Love +25% (memiliki jeda cooldown singkat).\n• Jika bar Hunger atau Water sudah penuh dan Anda tetap menekan tombolnya, akan muncul notifikasi status Full tanpa mengurangi stok pakan maupun Coin.'
+        },
+        {
+          id: 'sim-3',
+          question: 'Bagaimana cara Breeding dan apa aturan penetasan 2 telur?',
+          answer: 'Pilih 1 gecko Jantan dan 1 Betina dewasa yang siap pairing (bukan sedang cooldown) menggunakan Energy. Setiap pairing menghasilkan 2 telur di Inkubator sesuai durasi raritasnya.\nSaat kedua telur siap menetas, Anda memilih tepat 1 hatchling untuk disimpan ke koleksi. Telur ke-2 otomatis dilepas / dijual adopsi dan memberi bonus +5 Coin serta +10 XP.'
+        },
+        {
+          id: 'sim-4',
+          question: 'Bagaimana aturan Market dan cara refresh daftar gecko?',
+          answer: 'Market menampilkan 6 ekor gecko Adult baru setiap hari (reset pukul 00:00 WIB). Anda dapat melakukan refresh daftar Market maksimal 1× per hari dengan biaya 5 Coin yang langsung dipotong saat tombol Refresh ditekan.'
+        },
+        {
+          id: 'sim-5',
+          question: 'Apa fungsi Gecko Dex, Shop, Misi Harian, dan Kuis?',
+          answer: '• Gecko Dex: Binder koleksi 50 kartu morph (termasuk Snow: Mack Snow & TUG Snow; Dominant: Giant, White & Yellow, Enigma, Lemon Frost; Special: Super Snow, Super Giant, Black Eyes Enigma) dengan hadiah Coin & XP saat menemukan morph baru atau menuntaskan satu kategori.\n• Virtual Shop: Beli paket pakan (isi 5× per pembelian), suplemen, Incubation Booster, Genetic Test Kit untuk mengungkap Possible Het, Energy Refill Pack, tema terrarium, serta upgrade kapasitas Rack/Incubator/Energy.\n• Misi Harian & Kuis: Selesaikan misi perawatan/breeding dan kuis genetika harian untuk mendapatkan tambahan Gecko Coin dan XP.'
+        },
+        {
+          id: 'sim-6',
+          question: 'Apakah progres Farm Sim dipisahkan per akun dan bisa lanjut di perangkat lain?',
+          answer: 'Progres Farm Sim disimpan terpisah untuk setiap akun (berdasarkan UID pengguna yang sedang login), sehingga tidak tercampur dengan akun lain di perangkat yang sama. Saat ini penyimpanan masih bersifat lokal di browser perangkat tersebut, sehingga apabila berpindah dari HP ke PC atau menghapus data browser, progres belum otomatis tersinkronisasi.'
         }
       ]
     }

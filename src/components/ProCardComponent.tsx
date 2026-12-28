@@ -31,7 +31,7 @@ export const ProCardComponent = memo(forwardRef<HTMLDivElement, ProCardComponent
       <div 
         ref={ref} 
         className={cn(
-          "w-[900px] h-[1200px] bg-white relative overflow-hidden flex flex-col font-sans shrink-0 border border-slate-200 shadow-2xl rounded-[16px]",
+          "light-export-card w-[900px] h-[1200px] bg-white relative overflow-hidden flex flex-col font-sans shrink-0 border border-slate-200 shadow-2xl rounded-[16px]",
           isPublic ? "scale-[0.4] sm:scale-[0.8] md:scale-100 origin-top" : ""
         )}
         style={{ 

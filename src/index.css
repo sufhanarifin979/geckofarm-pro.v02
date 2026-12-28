@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -12,7 +13,7 @@
   --color-text-muted: #64748b;
   --color-sidebar-text: #94a3b8;
 
-  /* HEX Fallbacks for html2canvas (Tailwind 4 uses oklch by default) */
+  /* HEX Fallbacks for html2canvas / html-to-image (Tailwind 4 uses oklch by default) */
   --color-slate-50: #f8fafc;
   --color-slate-100: #f1f5f9;
   --color-slate-200: #e2e8f0;
@@ -25,41 +26,18 @@
   --color-slate-900: #0f172a;
   --color-slate-950: #020617;
 
+  /* Primary Accent Scale (dynamically themed via [data-accent] below) */
   --color-emerald-50: #ecfdf5;
   --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
   --color-emerald-500: #10b981;
   --color-emerald-600: #059669;
-
-  --color-blue-50: #eff6ff;
-  --color-blue-100: #dbeafe;
-  --color-blue-500: #3b82f6;
-  --color-blue-600: #2563eb;
-
-  --color-rose-50: #fff1f2;
-  --color-rose-100: #ffe4e6;
-  --color-rose-500: #f43f5e;
-  --color-rose-600: #e11d48;
-
-  --color-green-50: #f0fdf4;
-  --color-green-400: #4ade80;
-  --color-green-500: #22c55e;
-  --color-green-600: #16a34a;
-
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
-
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-500: #10b981;
-  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
 
   --color-blue-50: #eff6ff;
   --color-blue-100: #dbeafe;
@@ -92,11 +70,6 @@
   --color-green-500: #22c55e;
   --color-green-600: #16a34a;
 
-  --color-emerald-100: #d1fae5;
-  --color-emerald-200: #a7f3d0;
-  --color-emerald-300: #6ee7b7;
-  --color-emerald-400: #34d399;
-
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
@@ -112,65 +85,397 @@
   /* Force sRGB color space globally for html2canvas compatibility */
   --tw-gradient-from-position: 0% !important;
   --tw-gradient-to-position: 100% !important;
-  
-  /* Additional HEX overrides for common Tailwind utilities that might use oklch */
-  --color-white: #ffffff !important;
-  --color-black: #000000 !important;
-  --color-transparent: transparent !important;
-  --color-current: currentColor !important;
-  --color-inherit: inherit !important;
 
-  /* Explicitly define standard gray colors to avoid oklch defaults */
-  --color-slate-50: #f8fafc !important;
-  --color-slate-100: #f1f5f9 !important;
-  --color-slate-200: #e2e8f0 !important;
-  --color-slate-300: #cbd5e1 !important;
-  --color-slate-400: #94a3b8 !important;
-  --color-slate-500: #64748b !important;
-  --color-slate-600: #475569 !important;
-  --color-slate-700: #334155 !important;
-  --color-slate-800: #1e293b !important;
-  --color-slate-900: #0f172a !important;
-
-  /* Force standard color spaces for gradients */
-  --tw-gradient-from: #ffffff !important;
-  --tw-gradient-to: #ffffff !important;
-  --tw-gradient-stops: #ffffff, #ffffff !important;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
 }
 
+/* ==========================================================================
+   Dynamic Accent Color Palettes (Default: Emerald Green)
+   Applied to <html data-accent="..."> by ThemeContext
+   ========================================================================== */
 :root {
-  color-scheme: light !important;
-  color-interpolation: sRGB !important;
-  color-interpolation-filters: sRGB !important;
-  /* Disable oklab/oklch as much as possible for rendering points */
-  forced-color-adjust: none !important;
+  color-scheme: light;
+  color-interpolation: sRGB;
+  color-interpolation-filters: sRGB;
+  forced-color-adjust: none;
+
+  --gfp-bg-app: #f8fafc;
+  --gfp-bg-card: #ffffff;
+  --gfp-bg-subtle: #f1f5f9;
+  --gfp-bg-elevated: #ffffff;
+  --gfp-bg-input: #f8fafc;
+  --gfp-border: #e2e8f0;
+  --gfp-border-subtle: #f1f5f9;
+  --gfp-text-primary: #0f172a;
+  --gfp-text-secondary: #334155;
+  --gfp-text-muted: #64748b;
+  --gfp-text-faint: #94a3b8;
+  --gfp-scroll-thumb: #e2e8f0;
+  --gfp-scroll-thumb-hover: #cbd5e1;
+}
+
+:root[data-accent="emerald"] {
+  --color-primary: #10b981;
+  --color-primary-dark: #059669;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+}
+
+:root[data-accent="ocean"] {
+  --color-primary: #3985E8;
+  --color-primary-dark: #266ed1;
+  --color-emerald-50: #eff6ff;
+  --color-emerald-100: #dbeafe;
+  --color-emerald-200: #b9d7fb;
+  --color-emerald-300: #8bc0f7;
+  --color-emerald-400: #5ca2f0;
+  --color-emerald-500: #3985E8;
+  --color-emerald-600: #266ed1;
+  --color-emerald-700: #1d56ab;
+  --color-emerald-800: #1c4789;
+  --color-emerald-900: #1b3d70;
+  --color-emerald-950: #122647;
+}
+
+:root[data-accent="purple"] {
+  --color-primary: #9164DF;
+  --color-primary-dark: #7a49cc;
+  --color-emerald-50: #f5f2fd;
+  --color-emerald-100: #ece5fc;
+  --color-emerald-200: #d9cbf9;
+  --color-emerald-300: #be9ff3;
+  --color-emerald-400: #a882ea;
+  --color-emerald-500: #9164DF;
+  --color-emerald-600: #7a49cc;
+  --color-emerald-700: #6538b0;
+  --color-emerald-800: #54308f;
+  --color-emerald-900: #462a74;
+  --color-emerald-950: #2a174a;
+}
+
+:root[data-accent="amber"] {
+  --color-primary: #E99A36;
+  --color-primary-dark: #d47f1e;
+  --color-emerald-50: #fef7ec;
+  --color-emerald-100: #fdedd3;
+  --color-emerald-200: #fad7a4;
+  --color-emerald-300: #f6bd6c;
+  --color-emerald-400: #f0ab4b;
+  --color-emerald-500: #E99A36;
+  --color-emerald-600: #d47f1e;
+  --color-emerald-700: #b16316;
+  --color-emerald-800: #8f4e18;
+  --color-emerald-900: #744117;
+  --color-emerald-950: #412109;
+}
+
+/* ==========================================================================
+   Dark Mode Tokens & Scoped Surface Overrides
+   Printable/export cards marked .light-export-card stay locked to Light Mode
+   ========================================================================== */
+:root.dark {
+  color-scheme: dark;
+  --color-bg-main: #0b1120;
+  --color-text-main: #e2e8f0;
+  --color-text-muted: #94a3b8;
+
+  --gfp-bg-app: #0b1120;
+  --gfp-bg-card: #121b2d;
+  --gfp-bg-subtle: #19243a;
+  --gfp-bg-elevated: #172136;
+  --gfp-bg-input: #0e1626;
+  --gfp-border: #243249;
+  --gfp-border-subtle: #1b273d;
+  --gfp-text-primary: #f1f5f9;
+  --gfp-text-secondary: #e2e8f0;
+  --gfp-text-muted: #94a3b8;
+  --gfp-text-faint: #64748b;
+  --gfp-scroll-thumb: #2b3a54;
+  --gfp-scroll-thumb-hover: #3b4f70;
 }
 
 @layer base {
   *, ::before, ::after {
-    /* Override Tailwind 4's default oklch/oklab variables with safe RGB/HEX versions */
-    --tw-ring-color: rgba(59, 130, 246, 0.5) !important;
-    --tw-shadow-color: rgba(0, 0, 0, 0.1) !important;
-    --tw-ring-offset-color: #ffffff !important;
-    --tw-border-opacity: 1 !important;
-    --tw-text-opacity: 1 !important;
-    --tw-bg-opacity: 1 !important;
-    
-    /* Force simple shadow values to avoid oklch-based shadow variables in TW4 */
-    --tw-shadow: 0 0 transparent !important;
-    --tw-shadow-colored: 0 0 transparent !important;
+    --tw-ring-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+    --tw-shadow-color: rgba(0, 0, 0, 0.1);
+    --tw-ring-offset-color: var(--gfp-bg-card);
   }
 }
 
 body {
-  background-color: var(--color-bg-main);
-  color: var(--color-text-main);
+  background-color: var(--gfp-bg-app);
+  color: var(--gfp-text-secondary);
   font-family: var(--font-sans);
   margin: 0;
   overflow: hidden;
   height: 100vh;
   height: 100dvh;
   min-height: -webkit-fill-available;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Keep exported/printable cards strictly in original light emerald styling */
+.light-export-card {
+  color-scheme: light !important;
+  --color-primary: #10b981;
+  --color-primary-dark: #059669;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+}
+
+/* Dark mode surface remapping across Tailwind light utilities */
+html.dark .bg-white:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-white\/95:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-white\/90:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-white\/85:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-white\/80:not(.light-export-card):not(.light-export-card *) {
+  background-color: var(--gfp-bg-card);
+}
+
+html.dark .bg-slate-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-50\/80:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-50\/70:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-50\/60:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-50\/50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-zinc-50:not(.light-export-card):not(.light-export-card *) {
+  background-color: var(--gfp-bg-input);
+}
+
+html.dark .bg-slate-100:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-100\/80:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-100\/70:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-100\/60:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-slate-100\/50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-zinc-100:not(.light-export-card):not(.light-export-card *) {
+  background-color: var(--gfp-bg-subtle);
+}
+
+html.dark .hover\:bg-slate-50:hover:not(.light-export-card):not(.light-export-card *),
+html.dark .hover\:bg-slate-100:hover:not(.light-export-card):not(.light-export-card *),
+html.dark .hover\:bg-slate-200:hover:not(.light-export-card):not(.light-export-card *) {
+  background-color: #21304a;
+}
+
+html.dark .hover\:bg-white:hover:not(.light-export-card):not(.light-export-card *) {
+  background-color: #1c2940;
+}
+
+html.dark .border-slate-50:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-zinc-100:not(.light-export-card):not(.light-export-card *) {
+  border-color: var(--gfp-border-subtle);
+}
+
+html.dark .border-slate-200:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/90:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/85:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/80:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/70:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/60:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/50:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-200\/30:not(.light-export-card):not(.light-export-card *),
+html.dark .border-slate-300:not(.light-export-card):not(.light-export-card *),
+html.dark .border-zinc-200:not(.light-export-card):not(.light-export-card *),
+html.dark .border-white:not(.light-export-card):not(.light-export-card *) {
+  border-color: var(--gfp-border);
+}
+
+html.dark .divide-slate-100 > :not(:first-child):not(.light-export-card):not(.light-export-card *),
+html.dark .divide-slate-200 > :not(:first-child):not(.light-export-card):not(.light-export-card *) {
+  border-color: var(--gfp-border-subtle);
+}
+
+html.dark .text-slate-900:not(.light-export-card):not(.light-export-card *),
+html.dark .text-slate-950:not(.light-export-card):not(.light-export-card *),
+html.dark .text-zinc-900:not(.light-export-card):not(.light-export-card *) {
+  color: #f1f5f9;
+}
+
+html.dark .text-slate-800:not(.light-export-card):not(.light-export-card *),
+html.dark .text-zinc-800:not(.light-export-card):not(.light-export-card *) {
+  color: #e2e8f0;
+}
+
+html.dark .text-slate-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-zinc-700:not(.light-export-card):not(.light-export-card *) {
+  color: #cbd5e1;
+}
+
+html.dark .text-slate-600:not(.light-export-card):not(.light-export-card *),
+html.dark .text-zinc-600:not(.light-export-card):not(.light-export-card *) {
+  color: #a8b6c9;
+}
+
+html.dark .text-slate-500:not(.light-export-card):not(.light-export-card *),
+html.dark .text-zinc-500:not(.light-export-card):not(.light-export-card *) {
+  color: #8fa0b8;
+}
+
+/* Soft accent surfaces & badges become clean dark translucent tints */
+html.dark .bg-emerald-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-emerald-50\/60:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-emerald-50\/50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-emerald-50\/15:not(.light-export-card):not(.light-export-card *) {
+  background-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+html.dark .bg-emerald-100:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-emerald-100\/60:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-emerald-200\/60:not(.light-export-card):not(.light-export-card *) {
+  background-color: color-mix(in srgb, var(--color-primary) 24%, transparent);
+}
+
+html.dark .hover\:bg-emerald-100:hover:not(.light-export-card):not(.light-export-card *),
+html.dark .hover\:bg-emerald-50:hover:not(.light-export-card):not(.light-export-card *) {
+  background-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
+}
+
+html.dark .border-emerald-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-emerald-200:not(.light-export-card):not(.light-export-card *),
+html.dark .border-emerald-200\/80:not(.light-export-card):not(.light-export-card *),
+html.dark .border-emerald-300:not(.light-export-card):not(.light-export-card *),
+html.dark .border-emerald-300\/80:not(.light-export-card):not(.light-export-card *) {
+  border-color: color-mix(in srgb, var(--color-primary) 42%, transparent);
+}
+
+html.dark .text-emerald-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-emerald-800:not(.light-export-card):not(.light-export-card *),
+html.dark .text-emerald-900:not(.light-export-card):not(.light-export-card *),
+html.dark .text-emerald-950:not(.light-export-card):not(.light-export-card *) {
+  color: var(--color-emerald-300);
+}
+
+html.dark .text-emerald-600:not(.light-export-card):not(.light-export-card *) {
+  color: var(--color-emerald-400);
+}
+
+html.dark .bg-blue-200\/60:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(59, 130, 246, 0.22);
+}
+
+html.dark .bg-purple-200\/60:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(168, 85, 247, 0.22);
+}
+
+html.dark .text-purple-900:not(.light-export-card):not(.light-export-card *),
+html.dark .text-blue-900:not(.light-export-card):not(.light-export-card *) {
+  color: #e2e8f0;
+}
+
+/* Light-colored gradient boxes become sleek dark cards */
+html.dark .from-amber-50.via-white.to-emerald-50:not(.light-export-card) {
+  background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.12), #121b2d, color-mix(in srgb, var(--color-primary) 14%, #121b2d));
+}
+
+/* Soft semantic status pills in dark mode (amber, blue, rose, red, green) */
+html.dark .bg-amber-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-amber-100:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+html.dark .border-amber-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-amber-200:not(.light-export-card):not(.light-export-card *) {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html.dark .text-amber-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-amber-800:not(.light-export-card):not(.light-export-card *),
+html.dark .text-amber-900:not(.light-export-card):not(.light-export-card *) {
+  color: #fcd34d;
+}
+
+html.dark .bg-blue-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-blue-100:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(59, 130, 246, 0.16);
+}
+html.dark .border-blue-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-blue-200:not(.light-export-card):not(.light-export-card *) {
+  border-color: rgba(59, 130, 246, 0.35);
+}
+html.dark .text-blue-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-blue-800:not(.light-export-card):not(.light-export-card *) {
+  color: #93c5fd;
+}
+
+html.dark .bg-rose-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-rose-100:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-red-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-red-50\/50:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+html.dark .border-rose-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-rose-200:not(.light-export-card):not(.light-export-card *),
+html.dark .border-red-100:not(.light-export-card):not(.light-export-card *),
+html.dark .border-red-200:not(.light-export-card):not(.light-export-card *) {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+html.dark .text-rose-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-rose-800:not(.light-export-card):not(.light-export-card *),
+html.dark .text-red-600:not(.light-export-card):not(.light-export-card *),
+html.dark .text-red-700:not(.light-export-card):not(.light-export-card *) {
+  color: #fda4af;
+}
+
+html.dark .bg-green-50:not(.light-export-card):not(.light-export-card *),
+html.dark .bg-green-100:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(34, 197, 94, 0.15);
+}
+html.dark .text-green-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-green-800:not(.light-export-card):not(.light-export-card *) {
+  color: #86efac;
+}
+
+html.dark .bg-indigo-50:not(.light-export-card):not(.light-export-card *) {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+html.dark .border-indigo-200:not(.light-export-card):not(.light-export-card *) {
+  border-color: rgba(99, 102, 241, 0.35);
+}
+html.dark .text-indigo-700:not(.light-export-card):not(.light-export-card *),
+html.dark .text-indigo-800:not(.light-export-card):not(.light-export-card *),
+html.dark .text-indigo-900:not(.light-export-card):not(.light-export-card *) {
+  color: #c7d2fe;
+}
+
+/* Native form inputs & selects in dark mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.light-export-card *),
+html.dark select:not(.light-export-card *),
+html.dark textarea:not(.light-export-card *) {
+  color: #f1f5f9;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark .bg-slate-200:not(.light-export-card):not(.light-export-card *) {
+  background-color: #29364f;
+}
+
+html.dark option {
+  background-color: #121b2d;
+  color: #f1f5f9;
 }
 
 @layer components {
@@ -181,7 +486,7 @@ body {
     min-height: -webkit-fill-available;
     width: 100vw;
     overflow: hidden;
-    background: var(--color-bg-main);
+    background: var(--gfp-bg-app);
   }
 
   .sidebar {
@@ -208,8 +513,9 @@ body {
     box-sizing: border-box;
     overflow-y: auto;
     height: 100%;
-    background: var(--color-bg-main);
+    background: var(--gfp-bg-app);
     min-width: 0;
+    transition: background-color 0.2s ease;
   }
 
   .safe-bottom {
@@ -235,11 +541,11 @@ body {
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
+    background: var(--gfp-scroll-thumb);
     border-radius: 10px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #cbd5e1;
+    background: var(--gfp-scroll-thumb-hover);
   }
 
   .nav-item {
@@ -265,10 +571,10 @@ body {
   }
 
   .stat-card {
-    background: white;
+    background: var(--gfp-bg-card);
     border-radius: 0.625rem;
     padding: 0.75rem 1rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--gfp-border);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   }
 
@@ -295,14 +601,14 @@ body {
     text-align: left;
     padding: 0.75rem;
     font-size: 0.75rem;
-    color: #64748b;
-    border-bottom: 1px solid #e2e8f0;
+    color: var(--gfp-text-muted);
+    border-bottom: 1px solid var(--gfp-border);
   }
 
   .registry-table td {
     padding: 0.75rem;
     font-size: 0.875rem;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--gfp-border-subtle);
   }
 
   .id-card-preview {
@@ -341,6 +647,11 @@ body {
     font-size: 12px;
     font-weight: 600;
     color: #475569;
+  }
+
+  html.dark .lock-overlay {
+    background: rgba(11, 17, 32, 0.72);
+    color: #cbd5e1;
   }
 }
 

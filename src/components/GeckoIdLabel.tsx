@@ -57,7 +57,7 @@ export function GeckoIdLabel({
   return (
     <div
       id={id}
-      className="bg-white text-black shrink-0 flex-none select-none overflow-hidden"
+      className="light-export-card bg-white text-black shrink-0 flex-none select-none overflow-hidden"
       style={{
         width: '540px',
         height: '360px',

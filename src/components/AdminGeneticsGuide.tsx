@@ -36,6 +36,8 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import RichTextGuideEditor from './RichTextGuideEditor';
 import {
   db,
   getCachedGuides,
@@ -902,7 +904,7 @@ export default function AdminGeneticsGuide() {
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20 }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Modal Header */}
               <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-slate-900">
@@ -1171,36 +1173,32 @@ export default function AdminGeneticsGuide() {
                   </div>
                 </div>
 
-                {/* Section 3: Isi Pembelajaran (Markdown) */}
+                {/* Section 3: Isi Pembelajaran (Editor Visual bergaya Word) */}
                 <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-xs font-black uppercase tracking-widest text-emerald-600">
                       3. Isi Pembelajaran Utama *
                     </h4>
                     <button
                       type="button"
                       onClick={() => setPreviewMarkdown(!previewMarkdown)}
-                      className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
                     >
-                      {previewMarkdown ? 'Kembali ke Editor Teks' : 'Lihat Pratinjau Baca'}
+                      {previewMarkdown ? 'Kembali ke Editor' : 'Lihat Pratinjau Baca'}
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-400">
-                    Mendukung format Markdown sederhana: gunakan <code>## Subjudul</code>, <code>**teks tebal**</code>, dan <code>* daftar poin</code>.
-                  </p>
 
                   {previewMarkdown ? (
-                    <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 prose prose-sm max-w-none dark:prose-invert">
-                      <ReactMarkdown>{form.content || '*Belum ada isi materi...*'}</ReactMarkdown>
+                    <div className="p-6 sm:p-7 min-h-[420px] rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 prose prose-sm sm:prose-base max-w-none dark:prose-invert">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {form.content || '*Belum ada isi materi...*'}
+                      </ReactMarkdown>
                     </div>
                   ) : (
-                    <textarea
-                      rows={10}
-                      required
+                    <RichTextGuideEditor
                       value={form.content}
-                      onChange={e => setForm(prev => ({ ...prev, content: e.target.value }))}
+                      onChange={nextContent => setForm(prev => ({ ...prev, content: nextContent }))}
                       placeholder="Tulis penjelasan materi yang ramah pemula di sini..."
-                      className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono leading-relaxed text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500"
                     />
                   )}
                 </div>

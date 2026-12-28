@@ -14,7 +14,11 @@ import {
   Volume2,
   VolumeX,
   Play,
-  Heart
+  Heart,
+  Sun,
+  Moon,
+  Monitor,
+  Palette
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { db, signOut } from '../lib/firebase';
@@ -23,6 +27,7 @@ import { compressImage, uploadFarmImage } from '../lib/imageUtils';
 import PremiumModal from './PremiumModal';
 import LegalModal from './LegalModal';
 import { useNotifications } from '../context/NotificationContext';
+import { useTheme, ACCENT_THEMES, ThemeMode } from '../context/ThemeContext';
 import { SOUND_PRESETS } from '../lib/soundUtils';
 
 interface SettingsProps {
@@ -32,6 +37,7 @@ interface SettingsProps {
 
 export default function Settings({ profile, setProfile }: SettingsProps) {
   const { settings, updateSettings, premiumDaysLeft, playTestSound } = useNotifications();
+  const { themeMode, resolvedTheme, accentTheme, setThemeMode, setAccentTheme } = useTheme();
   const [formData, setFormData] = useState({
     farmName: profile?.farmName || '',
     farmPhotoUrl: profile?.farmPhotoUrl || ''
@@ -203,6 +209,117 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
             </div>
           </form>
 
+          {/* Appearance & Theme Settings */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-8 space-y-6">
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <Palette size={20} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">Appearance & Theme</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Light / Dark mode & custom accent color for active tabs</p>
+                </div>
+              </div>
+
+              {/* Light / Dark / System Mode */}
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">
+                  Display Mode
+                </label>
+                <div className="grid grid-cols-3 gap-3">
+                  {([
+                    { id: 'light' as ThemeMode, label: 'Light', desc: 'Terang', icon: Sun },
+                    { id: 'dark' as ThemeMode, label: 'Dark', desc: 'Gelap', icon: Moon },
+                    { id: 'system' as ThemeMode, label: 'System', desc: 'Ikut perangkat', icon: Monitor }
+                  ]).map(opt => {
+                    const Icon = opt.icon;
+                    const active = themeMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setThemeMode(opt.id)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-2 ${
+                          active
+                            ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full">
+                          <Icon size={18} className={active ? 'text-emerald-600' : 'text-slate-500'} />
+                          {active && (
+                            <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                              <Check size={12} strokeWidth={3} />
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <p className={`text-xs font-black ${active ? 'text-emerald-700' : 'text-slate-800'}`}>{opt.label}</p>
+                          <p className="text-[10px] text-slate-500 font-medium">{opt.desc}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Accent Color Themes */}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">
+                  Accent Color (Active Tab & Buttons)
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {ACCENT_THEMES.map(theme => {
+                    const active = accentTheme === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => setAccentTheme(theme.id)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                          active
+                            ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <span
+                          className="w-9 h-9 rounded-xl shrink-0 shadow-sm flex items-center justify-center border border-white/60"
+                          style={{ backgroundColor: theme.hex }}
+                        >
+                          {active && <Check size={16} className="text-white" strokeWidth={3} />}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className={`text-xs font-black truncate ${active ? 'text-emerald-700' : 'text-slate-800'}`}>
+                            {theme.name}
+                          </p>
+                          <p className="text-[10px] text-slate-500 font-medium">
+                            {theme.description}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Compact Live Preview */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black shadow-sm">
+                    Active Tab
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                    {resolvedTheme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                  </span>
+                </div>
+                <span className="text-[10px] font-bold text-slate-500">
+                  Saved automatically on this device
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Notification Settings */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-8 space-y-6">
@@ -350,7 +467,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
             <div className="p-8 space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <Volume2 size={20} />
                   </div>
                   <div>
@@ -362,9 +479,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <button
                   type="button"
                   onClick={() => playTestSound()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Play size={14} className="fill-slate-700" />
+                  <Play size={14} className="fill-current" />
                   <span>Uji Bel</span>
                 </button>
               </div>
@@ -390,8 +507,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   <button 
                     type="button"
                     onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                      settings.soundEnabled ? 'bg-amber-500' : 'bg-slate-200'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      settings.soundEnabled ? 'bg-emerald-500' : 'bg-slate-200'
                     }`}
                   >
                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -439,8 +556,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   <button 
                     type="button"
                     onClick={() => updateSettings({ soundOnOpen: !settings.soundOnOpen })}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                      settings.soundOnOpen ? 'bg-amber-500' : 'bg-slate-200'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      settings.soundOnOpen ? 'bg-emerald-500' : 'bg-slate-200'
                     }`}
                   >
                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -469,8 +586,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   <button 
                     type="button"
                     onClick={() => updateSettings({ soundOnNewReminder: !settings.soundOnNewReminder })}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                      settings.soundOnNewReminder ? 'bg-amber-500' : 'bg-slate-200'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      settings.soundOnNewReminder ? 'bg-emerald-500' : 'bg-slate-200'
                     }`}
                   >
                     <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -483,7 +600,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <div className="py-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Pilihan Suara Bel ({SOUND_PRESETS.length} Pilihan Nada)</label>
-                    <span className="text-[10px] font-bold text-amber-600">Klik untuk mendengar</span>
+                    <span className="text-[10px] font-bold text-emerald-600 whitespace-nowrap">Klik untuk mendengar</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {SOUND_PRESETS.map(preset => (
@@ -494,16 +611,16 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                           updateSettings({ soundPreset: preset.id });
                           playTestSound(preset.id);
                         }}
-                        className={`p-3 rounded-xl border text-left transition-all ${
+                        className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                           settings.soundPreset === preset.id
-                            ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-400/30 shadow-sm'
+                            ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-500/25 shadow-sm'
                             : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="block text-xs font-black text-slate-800">{preset.label}</span>
                           {settings.soundPreset === preset.id && (
-                            <span className="w-2 h-2 rounded-full bg-amber-500" />
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                           )}
                         </div>
                         <span className="block text-[9px] text-slate-400 mt-1 leading-tight">{preset.desc}</span>
@@ -532,9 +649,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                       }}
                       onMouseUp={() => playTestSound()}
                       onTouchEnd={() => playTestSound()}
-                      className="w-full accent-amber-500 cursor-pointer h-2 bg-slate-100 rounded-lg appearance-none"
+                      className="w-full accent-emerald-500 cursor-pointer h-2 bg-slate-100 rounded-lg appearance-none"
                     />
-                    <Volume2 size={16} className="text-amber-500 shrink-0" />
+                    <Volume2 size={16} className="text-emerald-500 shrink-0" />
                   </div>
                 </div>
               </div>

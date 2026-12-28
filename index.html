@@ -7,6 +7,23 @@
     <link rel="manifest" href="/manifest.json" />
     <title>Gecko Farm Pro</title>
     <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('gfp_theme_mode') || 'light';
+          var accent = localStorage.getItem('gfp_accent_theme') || 'emerald';
+          var validAccents = { emerald: 1, ocean: 1, purple: 1, amber: 1 };
+          if (!validAccents[accent]) accent = 'emerald';
+          var resolved = mode === 'system'
+            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : (mode === 'dark' ? 'dark' : 'light');
+          var root = document.documentElement;
+          if (resolved === 'dark') root.classList.add('dark');
+          root.setAttribute('data-theme', resolved);
+          root.setAttribute('data-accent', accent);
+        } catch (e) {}
+      })();
+    </script>
+    <script>
       function handleGlobalError(message, error) {
         var errorText = "";
         if (error) {

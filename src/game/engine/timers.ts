@@ -97,16 +97,16 @@ export function syncGeckoCondition(gecko: VirtualGecko, nowMs: number): VirtualG
   let lastCareAtMs = baseCare.lastCareAtMs;
 
   if (intervals > 0) {
-    // Cap decay intervals to avoid brutal offline wipeouts
-    const cappedIntervals = Math.min(intervals, 24);
+    // Cap decay intervals at 50 (= exact 24 hours) to reflect 1 full day accurately
+    const cappedIntervals = Math.min(intervals, 50);
     const supplemented = baseCare.supplementedUntilMs > nowMs;
     const decayFactor = supplemented ? 0.65 : 1;
 
-    hunger = Math.max(10, Math.round(hunger - cappedIntervals * timer.hungerDecayPerInterval * decayFactor));
-    water = Math.max(10, Math.round(water - cappedIntervals * timer.waterDecayPerInterval * decayFactor));
+    hunger = Math.max(0, Math.round(hunger - cappedIntervals * timer.hungerDecayPerInterval * decayFactor));
+    water = Math.max(0, Math.round(water - cappedIntervals * timer.waterDecayPerInterval * decayFactor));
     love = Math.max(15, Math.round(love - cappedIntervals * timer.loveDecayPerInterval));
     happiness = Math.max(15, Math.round(happiness - cappedIntervals * timer.happinessDecayPerInterval * decayFactor));
-    if (hunger <= 25 || water <= 20) {
+    if (hunger <= 20 || water <= 20) {
       health = Math.max(30, Math.round(health - cappedIntervals * timer.healthDecayWhenStarving));
     } else if (supplemented) {
       health = Math.min(100, health + 1);

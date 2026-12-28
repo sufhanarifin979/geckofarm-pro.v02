@@ -280,7 +280,7 @@ export default function SimulationLab({ profile }: { profile: UserProfile | null
         <div className="inline-flex p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl mb-2">
           <FlaskConical size={32} />
         </div>
-              <h3 className="text-3xl font-black text-black dark:text-black uppercase tracking-tight">Lab Simulasi Genetik</h3>
+              <h3 className="text-3xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Lab Simulasi Genetik</h3>
         <p className="text-slate-500 dark:text-slate-400 font-medium max-w-lg mx-auto">
           Kecerdasan Tingkat Breeder Lanjut. Prediksi hasil, kenali kombo secara otomatis, dan identifikasi risiko kesehatan.
         </p>
@@ -427,9 +427,9 @@ function ParentSelector({ state, onSelect, isActive }: { state: ParentState; onS
       <div className="relative z-10 space-y-6">
         <div className="flex items-center justify-between">
            <div className="space-y-1">
-             <span className="text-[10px] font-black text-black dark:text-black uppercase tracking-[0.2em]">{state.label}</span>
+             <span className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-[0.2em]">{state.label}</span>
              <h4 
-               className="text-2xl font-black uppercase text-black dark:text-black"
+               className="text-2xl font-black uppercase text-slate-900 dark:text-white"
              >
                {state.id === 'sire' ? 'INDUKAN JANTAN' : 'INDUKAN BETINA'}
              </h4>
