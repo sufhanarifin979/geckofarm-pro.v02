@@ -48,11 +48,11 @@ export const AD_SLOTS: AdSlotMeta[] = [
   },
   {
     id: 'ad_banner_slot',
-    shortName: 'Slot Banner',
-    reportTitle: 'Slot Banner Iklan 1200×400',
+    shortName: 'Geckosaur',
+    reportTitle: 'GECKOSAUR® Apparel',
     categoryLabel: 'Banner Iklan',
-    destinationLabel: 'WhatsApp Booking',
-    accentHex: '#3b82f6',
+    destinationLabel: 'geckosaur-2026.vercel.app',
+    accentHex: '#ef4444',
   },
   {
     id: 'advertise_cta',

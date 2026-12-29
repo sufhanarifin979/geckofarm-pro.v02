@@ -11,8 +11,7 @@ import {
   Bell,
   Flame,
   Crown,
-  ArrowUpRight,
-  Megaphone
+  ArrowUpRight
 } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { db } from '../lib/firebase';
@@ -246,21 +245,20 @@ export default function Dashboard({ profile }: DashboardProps) {
             </div>
           </a>
 
-          {/* Reserved Sponsor Banner Slot (swap with <img className="w-full h-full object-cover" /> when ready) */}
+          {/* Featured Banner Ad: GECKOSAUR® Apparel */}
           <a
-            href="https://wa.me/6285777719980?text=Halo%20Admin%20Gecko%20Farm%20Pro%2C%20saya%20mau%20booking%20slot%20banner%20iklan%201200x400."
+            href="https://geckosaur-2026.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => recordAdClick('ad_banner_slot')}
-            className="group w-full aspect-[16/6] lg:aspect-auto lg:min-h-[112px] rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-emerald-50/40 hover:border-emerald-400 transition-colors flex flex-col items-center justify-center gap-1.5 px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 h-full"
+            aria-label="GECKOSAUR Apparel — Wear Your Wild Side"
+            className="group relative w-full aspect-[8/3] rounded-xl overflow-hidden bg-black border border-slate-200/80 hover:border-red-500/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 self-center"
           >
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 group-hover:text-emerald-800 transition-colors">
-              <Megaphone size={14} className="text-slate-400 group-hover:text-emerald-600 transition-colors" />
-              <span>{t('dashboard.adSlotTitle')}</span>
-            </div>
-            <p className="text-[11px] text-slate-500 tabular-nums">
-              {t('dashboard.adSlotSpec')}
-            </p>
+            <img
+              src="/assets/aistudio/file_0000000022f89211883e3990cda4aba4_26ac207e.png"
+              alt="GECKOSAUR Apparel — Wear Your Wild Side"
+              className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-200"
+            />
           </a>
         </div>
       </section>
