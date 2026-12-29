@@ -18,7 +18,8 @@ import {
   Sun,
   Moon,
   Monitor,
-  Palette
+  Palette,
+  Globe
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { db, signOut } from '../lib/firebase';
@@ -28,6 +29,7 @@ import PremiumModal from './PremiumModal';
 import LegalModal from './LegalModal';
 import { useNotifications } from '../context/NotificationContext';
 import { useTheme, ACCENT_THEMES, ThemeMode } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { SOUND_PRESETS } from '../lib/soundUtils';
 
 interface SettingsProps {
@@ -38,6 +40,7 @@ interface SettingsProps {
 export default function Settings({ profile, setProfile }: SettingsProps) {
   const { settings, updateSettings, premiumDaysLeft, playTestSound } = useNotifications();
   const { themeMode, resolvedTheme, accentTheme, setThemeMode, setAccentTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const [formData, setFormData] = useState({
     farmName: profile?.farmName || '',
     farmPhotoUrl: profile?.farmPhotoUrl || ''
@@ -118,8 +121,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
   return (
     <div className="flex flex-col gap-8 animate-in fade-in duration-500 pb-20">
       <div>
-        <h2 className="text-xs font-bold uppercase text-slate-500 tracking-widest mb-1">Configuration</h2>
-        <h1 className="text-3xl font-bold text-slate-900">Farm Settings</h1>
+        <h2 className="text-xs font-bold uppercase text-slate-500 tracking-widest mb-1">{t('settings.kicker')}</h2>
+        <h1 className="text-3xl font-bold text-slate-900">{t('settings.title')}</h1>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -154,16 +157,16 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   </label>
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-slate-900">{profile?.farmName || "Unnamed Farm"}</h3>
+                  <h3 className="text-xl font-bold text-slate-900">{profile?.farmName || t('settings.unnamedFarm')}</h3>
                   <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                    {profile?.subscription === 'premium' ? 'Professional Member' : 'Free Member'}
+                    {profile?.subscription === 'premium' ? t('settings.memberPro') : t('settings.memberFree')}
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Farm Branding Name</label>
+                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">{t('settings.farmBrandingName')}</label>
                   <input 
                     type="text" 
                     required
@@ -174,7 +177,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 </div>
                 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">Public Email Address</label>
+                  <label className="text-[10px] font-bold uppercase text-slate-400 tracking-widest">{t('settings.publicEmail')}</label>
                   <input 
                     type="text" 
                     disabled
@@ -190,7 +193,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {showSuccess && (
                   <div className="text-emerald-600 transition-all font-bold text-[10px] uppercase tracking-widest flex items-center">
                     <Check size={14} className="mr-1" />
-                    Saved Successfully
+                    {t('settings.savedSuccess')}
                   </div>
                 )}
                 {error && (
@@ -204,7 +207,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 disabled={isSaving}
                 className="px-6 py-2 bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-black uppercase tracking-widest rounded-lg transition-all disabled:opacity-50 flex items-center gap-2 active:scale-95"
               >
-                {isSaving ? "Saving..." : "Save Branding"}
+                {isSaving ? t('common.saving') : t('settings.saveBranding')}
               </button>
             </div>
           </form>
@@ -213,25 +216,77 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-8 space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <Palette size={20} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">Appearance & Theme</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Light / Dark mode & custom accent color for active tabs</p>
+                  <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">{t('settings.appearanceTitle')}</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">{t('settings.appearanceSubtitle')}</p>
+                </div>
+              </div>
+
+              {/* Language Selector (EN / ID, Default: EN) */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest flex items-center gap-1.5">
+                    <Globe size={13} className="text-emerald-600" />
+                    <span>{t('settings.languageLabel')}</span>
+                  </label>
+                  <span className="text-[10px] font-semibold text-slate-400">{t('settings.languageHint')}</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { code: 'en' as const, badge: 'EN', label: t('settings.langEn'), desc: t('settings.langEnDesc') },
+                    { code: 'id' as const, badge: 'ID', label: t('settings.langId'), desc: t('settings.langIdDesc') }
+                  ]).map(item => {
+                    const active = language === item.code;
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => setLanguage(item.code)}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                          active
+                            ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                        }`}
+                      >
+                        <span
+                          className={`w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-xs font-black tracking-wider ${
+                            active ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className={`text-xs font-black truncate ${active ? 'text-emerald-700' : 'text-slate-800'}`}>
+                            {item.label}
+                          </p>
+                          <p className="text-[10px] text-slate-500 font-medium truncate">
+                            {item.desc}
+                          </p>
+                        </div>
+                        {active && (
+                          <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Light / Dark / System Mode */}
-              <div className="space-y-3">
+              <div className="space-y-3 pt-2 border-t border-slate-100">
                 <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">
-                  Display Mode
+                  {t('settings.displayMode')}
                 </label>
                 <div className="grid grid-cols-3 gap-3">
                   {([
-                    { id: 'light' as ThemeMode, label: 'Light', desc: 'Terang', icon: Sun },
-                    { id: 'dark' as ThemeMode, label: 'Dark', desc: 'Gelap', icon: Moon },
-                    { id: 'system' as ThemeMode, label: 'System', desc: 'Ikut perangkat', icon: Monitor }
+                    { id: 'light' as ThemeMode, label: t('settings.modeLight'), desc: t('settings.modeLightDesc'), icon: Sun },
+                    { id: 'dark' as ThemeMode, label: t('settings.modeDark'), desc: t('settings.modeDarkDesc'), icon: Moon },
+                    { id: 'system' as ThemeMode, label: t('settings.modeSystem'), desc: t('settings.modeSystemDesc'), icon: Monitor }
                   ]).map(opt => {
                     const Icon = opt.icon;
                     const active = themeMode === opt.id;
@@ -267,7 +322,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
               {/* Accent Color Themes */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
                 <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest block">
-                  Accent Color (Active Tab & Buttons)
+                  {t('settings.accentColor')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {ACCENT_THEMES.map(theme => {
@@ -307,14 +362,14 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black shadow-sm">
-                    Active Tab
+                    {t('settings.activeTabPreview')}
                   </span>
                   <span className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-                    {resolvedTheme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                    {resolvedTheme === 'dark' ? t('settings.darkModeBadge') : t('settings.lightModeBadge')}
                   </span>
                 </div>
                 <span className="text-[10px] font-bold text-slate-500">
-                  Saved automatically on this device
+                  {t('settings.savedLocally')}
                 </span>
               </div>
             </div>
@@ -328,8 +383,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   <Bell size={20} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">Notification Settings</h3>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Configure your breeder alert preferences</p>
+                  <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">{t('settings.notifTitle')}</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">{t('settings.notifSubtitle')}</p>
                 </div>
               </div>
 
@@ -337,9 +392,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Hatch Reminder */}
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
-                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Hatch Reminder</h4>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.hatchReminder')}</h4>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Get notified when clutches are estimated to hatch today, soon (≤ 3 days), are overdue, or active pairings lack clutches.
+                      {t('settings.hatchReminderDesc')}
                     </p>
                   </div>
                   <button 
@@ -359,11 +414,11 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Pemeriksaan Pairing 10-12 Hari</h4>
-                      <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">Rekomendasi</span>
+                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.pairingCheck')}</h4>
+                      <span className="text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">{t('common.recommended')}</span>
                     </div>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Pengingat otomatis untuk pairing yang sudah 10-12 hari tanpa clutch atau 10-12 hari setelah clutch sebelumnya (waktu tepat untuk palpasi perut, cek ovulasi & siapkan nesting box).
+                      {t('settings.pairingCheckDesc')}
                     </p>
                   </div>
                   <button 
@@ -382,9 +437,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Candle Reminder */}
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
-                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Candle & Incubation Milestone Reminder</h4>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.candleReminder')}</h4>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Receive alerts on incubation days 7, 14, 21, 30, and 45 to candle eggs, and milestone achievements.
+                      {t('settings.candleReminderDesc')}
                     </p>
                   </div>
                   <button 
@@ -403,9 +458,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Premium Reminder */}
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
-                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Premium Reminder</h4>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.premiumReminder')}</h4>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Keep track of your subscription with gentle alerts before your premium license expires.
+                      {t('settings.premiumReminderDesc')}
                     </p>
                   </div>
                   <button 
@@ -424,9 +479,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Finance Reminder */}
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
-                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Finance Reminder</h4>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.financeReminder')}</h4>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Get a gentle monthly nudge to log your transactions and keep your farm financial health sheet updated.
+                      {t('settings.financeReminderDesc')}
                     </p>
                   </div>
                   <button 
@@ -445,9 +500,9 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Future Push Notification Placeholder */}
                 <div className="py-4 flex items-center justify-between opacity-50 select-none">
                   <div className="pr-4">
-                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Future Push Notifications (Beta)</h4>
+                    <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.pushBeta')}</h4>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Enable browser-native background push messages. Coming soon in next stable release.
+                      {t('settings.pushBetaDesc')}
                     </p>
                   </div>
                   <button 
@@ -471,8 +526,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                     <Volume2 size={20} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">Audio & Sound Settings</h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Konfigurasi bel notifikasi satu kali bunyi</p>
+                    <h3 className="text-sm font-black uppercase text-slate-800 tracking-widest leading-none">{t('settings.audioTitle')}</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">{t('settings.audioSubtitle')}</p>
                   </div>
                 </div>
 
@@ -482,7 +537,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all active:scale-95 shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play size={14} className="fill-current" />
-                  <span>Uji Bel</span>
+                  <span>{t('settings.testBell')}</span>
                 </button>
               </div>
 
@@ -491,17 +546,17 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Aktifkan Suara Notifikasi</h4>
+                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.enableSound')}</h4>
                       <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                         settings.soundEnabled 
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                           : 'bg-slate-100 text-slate-500 border border-slate-200'
                       }`}>
-                        {settings.soundEnabled ? 'ON' : 'OFF'}
+                        {settings.soundEnabled ? t('common.on') : t('common.off')}
                       </span>
                     </div>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Memutar bunyi bel pendek yang jernih dan nyaman (sekali bunyi) sesuai preferensi Anda.
+                      {t('settings.enableSoundDesc')}
                     </p>
                   </div>
                   <button 
@@ -523,7 +578,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                     <div className="flex items-center gap-2.5">
                       <VolumeX size={16} className="text-amber-600 shrink-0" />
                       <p className="text-[11px] text-amber-800 font-medium">
-                        <strong className="font-bold">Suara utama sedang nonaktif (Mute).</strong> Seluruh opsi on/off di bawah tetap dapat Anda atur dan tidak akan hilang.
+                        <strong className="font-bold">{t('settings.mutedTitle')}</strong> {t('settings.mutedDesc')}
                       </p>
                     </div>
                     <button
@@ -531,7 +586,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                       onClick={() => updateSettings({ soundEnabled: true })}
                       className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm whitespace-nowrap active:scale-95 transition-all"
                     >
-                      Aktifkan Suara
+                      {t('settings.unmuteBtn')}
                     </button>
                   </div>
                 )}
@@ -540,17 +595,17 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Putar Saat Notification Center Dibuka</h4>
+                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.soundOnOpen')}</h4>
                       <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                         settings.soundOnOpen 
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                           : 'bg-slate-100 text-slate-500 border border-slate-200'
                       }`}>
-                        {settings.soundOnOpen ? 'ON' : 'OFF'}
+                        {settings.soundOnOpen ? t('common.on') : t('common.off')}
                       </span>
                     </div>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Memberikan umpan balik suara bel sekali bunyi saat Anda membuka laci notifikasi.
+                      {t('settings.soundOnOpenDesc')}
                     </p>
                   </div>
                   <button 
@@ -570,17 +625,17 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 <div className="py-4 flex items-center justify-between">
                   <div className="pr-4">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">Putar Saat Reminder Baru Muncul</h4>
+                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight">{t('settings.soundOnNew')}</h4>
                       <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                         settings.soundOnNewReminder 
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
                           : 'bg-slate-100 text-slate-500 border border-slate-200'
                       }`}>
-                        {settings.soundOnNewReminder ? 'ON' : 'OFF'}
+                        {settings.soundOnNewReminder ? t('common.on') : t('common.off')}
                       </span>
                     </div>
                     <p className="text-[10px] text-slate-400 font-medium leading-relaxed mt-0.5">
-                      Bunyikan bel saat ada agenda / reminder baru terdeteksi ketika Anda sedang aktif menggunakan aplikasi.
+                      {t('settings.soundOnNewDesc')}
                     </p>
                   </div>
                   <button 
@@ -599,8 +654,8 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Sound Preset Selector (Always visible) */}
                 <div className="py-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Pilihan Suara Bel ({SOUND_PRESETS.length} Pilihan Nada)</label>
-                    <span className="text-[10px] font-bold text-emerald-600 whitespace-nowrap">Klik untuk mendengar</span>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{t('settings.bellPresets', { count: SOUND_PRESETS.length })}</label>
+                    <span className="text-[10px] font-bold text-emerald-600 whitespace-nowrap">{t('settings.clickToPreview')}</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {SOUND_PRESETS.map(preset => (
@@ -632,7 +687,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                 {/* Volume Slider (Always visible) */}
                 <div className="py-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Volume Suara</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{t('settings.volume')}</label>
                     <span className="text-xs font-black text-slate-700">{Math.round((settings.soundVolume ?? 0.7) * 100)}%</span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -664,20 +719,20 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
             profile?.subscription === 'premium' ? "bg-slate-900 border-slate-800" : "bg-emerald-600 border-emerald-500"
           }`}>
             <Crown size={32} className="text-emerald-400 mb-6" />
-            <h2 className="text-xl font-bold mb-4 uppercase tracking-tighter">Membership Details</h2>
+            <h2 className="text-xl font-bold mb-4 uppercase tracking-tighter">{t('settings.membershipTitle')}</h2>
             
             <div className="space-y-4 mb-8">
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs font-bold uppercase tracking-widest">
-                <span className="text-white/50">Current Plan</span>
-                <span>{profile?.subscription === 'premium' ? 'Premium Pro' : 'Free Trial'}</span>
+                <span className="text-white/50">{t('settings.currentPlan')}</span>
+                <span>{profile?.subscription === 'premium' ? t('settings.planPremium') : t('settings.planFree')}</span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs font-bold uppercase tracking-widest">
-                <span className="text-white/50">Registry Limit</span>
-                <span>{profile?.planLimit} Units</span>
+                <span className="text-white/50">{t('settings.registryLimit')}</span>
+                <span>{t('settings.units', { count: profile?.planLimit ?? 0 })}</span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-white/10 text-xs font-bold uppercase tracking-widest">
-                <span className="text-white/50">Premium Tools</span>
-                <span>{profile?.subscription === 'premium' ? 'Unlocked' : 'Locked'}</span>
+                <span className="text-white/50">{t('settings.premiumTools')}</span>
+                <span>{profile?.subscription === 'premium' ? t('settings.unlocked') : t('settings.locked')}</span>
               </div>
             </div>
 
@@ -687,28 +742,30 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                     onClick={() => setIsPremiumModalOpen(true)}
                     className="w-full py-5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-slate-800 transition-all active:scale-95 shadow-2xl border border-slate-800"
                   >
-                    Unlock Premium Features
+                    {t('dashboard.unlockPremium')}
                   </button>
                   <button 
                     onClick={handleUpgrade}
                     className="text-[10px] font-bold text-white/40 uppercase tracking-widest hover:text-white transition-all underline underline-offset-4"
                   >
-                    Simulate Quick Upgrade (Dev)
+                    {t('settings.simUpgrade')}
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 mt-4 p-4 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-center">
-                  <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Premium Status Active</p>
+                  <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">{t('settings.premiumActive')}</p>
                   <p className="text-sm text-emerald-300 font-bold tracking-wide mt-1">
-                    {premiumDaysLeft} Hari lagi
+                    {t('common.daysLeft', { count: premiumDaysLeft })}
                   </p>
                   {profile?.premiumExpiresAt && (
                     <p className="text-[8px] text-white/50 uppercase font-semibold tracking-wider">
-                      S/D {(() => {
-                        const exp = profile.premiumExpiresAt;
-                        const d = exp.toDate ? exp.toDate() : (exp.seconds ? new Date(exp.seconds * 1000) : new Date(exp));
-                        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-                      })()}
+                      {t('settings.validUntil', {
+                        date: (() => {
+                          const exp = profile.premiumExpiresAt;
+                          const d = exp.toDate ? exp.toDate() : (exp.seconds ? new Date(exp.seconds * 1000) : new Date(exp));
+                          return d.toLocaleDateString(language === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+                        })()
+                      })}
                     </p>
                   )}
                 </div>
@@ -724,10 +781,10 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col gap-4">
              <div className="flex items-center gap-2 mb-2">
                 <Phone size={20} className="text-emerald-500" />
-                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">Dukungan & Hubungi Admin</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">{t('settings.supportTitle')}</h3>
              </div>
              <p className="text-[10px] text-slate-500 font-medium px-1">
-               Jika Anda memerlukan bantuan teknis, upgrade premium, atau kemitraan, hubungi admin melalui kontak WhatsApp di bawah ini.
+               {t('settings.supportDesc')}
              </p>
              <a 
                href="https://wa.me/6285777719980" 
@@ -735,7 +792,7 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
                rel="noopener noreferrer" 
                className="w-full flex justify-between items-center p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-700 transition-all group"
              >
-                <span>Kontak Admin</span>
+                <span>{t('settings.contactAdmin')}</span>
                 <ChevronRight size={14} className="text-emerald-400 group-hover:text-emerald-700" />
              </a>
           </div>
@@ -743,16 +800,16 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col gap-4">
              <div className="flex items-center gap-2 mb-2">
                 <Info size={20} className="text-emerald-500" />
-                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">App Guide</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">{t('settings.appGuideTitle')}</h3>
              </div>
              <p className="text-[10px] text-slate-500 font-medium px-1">
-                Butuh bantuan untuk memahami alur fitur-fitur profesional Gecko Farm Pro? Anda dapat mengulang tur panduan kapan saja.
+                {t('settings.appGuideDesc')}
              </p>
              <button 
                onClick={handleShowTourAgain}
                className="w-full flex justify-between items-center p-3 bg-slate-50 hover:bg-slate-100 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-700 transition-all group"
              >
-                <span>Show Welcome Tour</span>
+                <span>{t('settings.showTour')}</span>
                 <ChevronRight size={14} className="text-slate-400 group-hover:text-emerald-600" />
              </button>
           </div>
@@ -760,21 +817,21 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col gap-4">
              <div className="flex items-center gap-2 mb-2">
                 <Shield size={20} className="text-emerald-500" />
-                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">Security & Privacy</h3>
+                <h3 className="text-xs font-bold uppercase text-slate-500 tracking-widest leading-none">{t('settings.securityTitle')}</h3>
              </div>
              <div className="space-y-2">
                 <button 
                   onClick={() => setLegalModal({ isOpen: true, type: 'privacy' })}
                   className="w-full flex justify-between items-center p-3 bg-slate-50 rounded-xl text-[10px] font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-100 transition-all group"
                 >
-                   <span>Privacy Policy</span>
+                   <span>{t('settings.privacyPolicy')}</span>
                    <ChevronRight size={14} className="text-slate-300 group-hover:text-slate-600" />
                 </button>
                 <button 
                   onClick={() => setLegalModal({ isOpen: true, type: 'terms' })}
                   className="w-full flex justify-between items-center p-3 bg-slate-50 rounded-xl text-[10px] font-bold uppercase tracking-widest text-slate-600 hover:bg-slate-100 transition-all group"
                 >
-                   <span>Terms of Use</span>
+                   <span>{t('settings.termsOfUse')}</span>
                    <ChevronRight size={14} className="text-slate-300 group-hover:text-slate-600" />
                 </button>
              </div>
@@ -783,17 +840,17 @@ export default function Settings({ profile, setProfile }: SettingsProps) {
           <div className="bg-red-50/50 rounded-2xl p-6 border border-red-100 shadow-sm flex flex-col gap-4">
              <div className="flex items-center gap-2 mb-2">
                 <LogOut size={20} className="text-red-500" />
-                <h3 className="text-xs font-bold uppercase text-red-500 tracking-widest leading-none">Account Session</h3>
+                <h3 className="text-xs font-bold uppercase text-red-500 tracking-widest leading-none">{t('settings.sessionTitle')}</h3>
              </div>
              <p className="text-[10px] text-slate-500 font-medium px-1">
-               Signing out will end your current session. You will need to sign in again to access your farm records.
+               {t('settings.sessionDesc')}
              </p>
              <button 
                 onClick={() => signOut()}
                 className="w-full py-4 bg-white border border-red-200 text-red-600 rounded-xl text-[11px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all active:scale-95 shadow-sm flex items-center justify-center gap-2"
              >
                 <LogOut size={16} />
-                Logout Account
+                {t('settings.logout')}
              </button>
           </div>
         </div>

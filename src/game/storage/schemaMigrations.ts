@@ -228,7 +228,10 @@ function normalizeCurrentSchemaFields(
       ? {
           dayKey: typeof raw.market.dayKey === 'string' ? raw.market.dayKey : dayKey,
           listings: raw.market.listings,
-          refreshCount: isNonNegativeFinite(raw.market.refreshCount) ? Math.floor(raw.market.refreshCount) : 0
+          refreshCount: isNonNegativeFinite(raw.market.refreshCount) ? Math.floor(raw.market.refreshCount) : 0,
+          ...(isNonNegativeFinite(raw.market.refreshResetAtMs) && raw.market.refreshResetAtMs > 0
+            ? { refreshResetAtMs: raw.market.refreshResetAtMs }
+            : {})
         }
       : { dayKey, listings: [], refreshCount: 0 },
     processedActionIds: Array.isArray(raw.processedActionIds) ? raw.processedActionIds : [],

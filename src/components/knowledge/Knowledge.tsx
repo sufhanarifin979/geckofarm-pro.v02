@@ -15,10 +15,12 @@ import PremiumModal from '../PremiumModal';
 // Sub-components
 import Encyclopedia from './Encyclopedia';
 import GeneticsGuide from './GeneticsGuide';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function Knowledge({ profile }: { profile: UserProfile | null }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { language, t } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<'encyclopedia' | 'guide' | 'admin'>('encyclopedia');
   const [adminSubTab, setAdminSubTab] = useState<'encyclopedia' | 'guide' | 'glossary'>('guide');
@@ -72,15 +74,21 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
                 ) : (
                   <BookOpen className="text-emerald-500" size={28} />
                 )}
-                <span>{activeTab === 'guide' ? 'Panduan Genetika' : 'Ensiklopedia Morph'}</span>
+                <span>{activeTab === 'guide' ? t('knowledge.guideTitle') : t('knowledge.encyclopediaTitle')}</span>
               </h1>
               <p
                 className={`text-sm font-medium transition-colors ${
                   isLightMode ? 'text-slate-500' : 'text-slate-400'
                 }`}
               >
-                Ensiklopedia Morph & Pusat Belajar Genetika Reptil
+                {t('knowledge.subtitle')}
               </p>
+              {language === 'en' && activeTab === 'guide' && (
+                <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black">ID</span>
+                  <span>{t('knowledge.idContentNote')}</span>
+                </p>
+              )}
             </div>
           </div>
 
@@ -101,7 +109,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
               }`}
             >
               <BookOpen size={16} />
-              <span>Ensiklopedia</span>
+              <span>{t('knowledge.tabEncyclopedia')}</span>
             </button>
 
             <button
@@ -116,7 +124,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
               }`}
             >
               <GraduationCap size={16} />
-              <span>Panduan Genetika</span>
+              <span>{t('knowledge.tabGuide')}</span>
             </button>
 
             {isAdmin && (
@@ -132,7 +140,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
                 }`}
               >
                 <Zap size={16} />
-                <span>Admin</span>
+                <span>{t('knowledge.tabAdmin')}</span>
               </button>
             )}
           </div>
@@ -141,7 +149,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
             <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl flex items-center gap-2">
               <GraduationCap size={16} className="text-emerald-600 dark:text-emerald-400" />
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-                Pusat Edukasi Genetika
+                {t('knowledge.badge')}
               </span>
             </div>
           </div>
@@ -216,7 +224,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
                     }`}
                   >
                     <GraduationCap size={15} />
-                    <span>Kelola Materi Belajar</span>
+                    <span>{t('knowledge.adminGuides')}</span>
                   </button>
                   <button
                     type="button"
@@ -228,7 +236,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
                     }`}
                   >
                     <BookOpen size={15} />
-                    <span>Kelola Glosarium Istilah</span>
+                    <span>{t('knowledge.adminGlossary')}</span>
                   </button>
                   <button
                     type="button"
@@ -240,7 +248,7 @@ export default function Knowledge({ profile }: { profile: UserProfile | null }) 
                     }`}
                   >
                     <BookOpen size={15} />
-                    <span>Kelola Ensiklopedia Morph</span>
+                    <span>{t('knowledge.adminEncyclopedia')}</span>
                   </button>
                 </div>
 

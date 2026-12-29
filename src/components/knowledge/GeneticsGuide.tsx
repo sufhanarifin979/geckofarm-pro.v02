@@ -929,17 +929,17 @@ export default function GeneticsGuide({
             <div className="p-6 sm:p-8 space-y-8">
               {/* Main Markdown Explanation */}
               <div
-                className="text-slate-700 text-sm sm:text-[15px] leading-relaxed space-y-4
-                  [&_h2]:text-lg sm:[&_h2]:text-xl [&_h2]:font-black [&_h2]:text-slate-900 [&_h2]:mt-2 [&_h2]:mb-3
-                  [&_h3]:text-base [&_h3]:font-black [&_h3]:text-slate-800 [&_h3]:mt-5 [&_h3]:mb-2
+                className="text-slate-700 dark:text-slate-200 text-sm sm:text-[15px] leading-relaxed space-y-4
+                  [&_h2]:text-lg sm:[&_h2]:text-xl [&_h2]:font-black [&_h2]:text-slate-900 dark:[&_h2]:text-white [&_h2]:mt-2 [&_h2]:mb-3
+                  [&_h3]:text-base [&_h3]:font-black [&_h3]:text-slate-800 dark:[&_h3]:text-slate-100 [&_h3]:mt-5 [&_h3]:mb-2
                   [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5
                   [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5
-                  [&_strong]:font-black [&_strong]:text-slate-900
-                  [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:bg-emerald-50/60 [&_blockquote]:p-4 [&_blockquote]:rounded-r-2xl [&_blockquote]:text-xs sm:[&_blockquote]:text-sm [&_blockquote]:font-semibold [&_blockquote]:text-emerald-950
-                  [&_hr]:border-slate-100 [&_hr]:my-6
+                  [&_strong]:font-black [&_strong]:text-slate-900 dark:[&_strong]:text-white
+                  [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:bg-emerald-50/60 dark:[&_blockquote]:bg-emerald-500/15 [&_blockquote]:p-4 [&_blockquote]:rounded-r-2xl [&_blockquote]:text-xs sm:[&_blockquote]:text-sm [&_blockquote]:font-semibold [&_blockquote]:text-emerald-950 dark:[&_blockquote]:text-emerald-100
+                  [&_hr]:border-slate-100 dark:[&_hr]:border-slate-700 [&_hr]:my-6
                   [&_table]:w-full [&_table]:my-4 [&_table]:border-collapse [&_table]:overflow-x-auto [&_table]:block sm:[&_table]:table
-                  [&_th]:bg-slate-100 [&_th]:p-3 [&_th]:text-xs [&_th]:font-bold [&_th]:text-slate-800 [&_th]:border [&_th]:border-slate-200 [&_th]:text-left
-                  [&_td]:p-3 [&_td]:text-xs sm:[&_td]:text-sm [&_td]:border [&_td]:border-slate-200 [&_td]:text-slate-700"
+                  [&_th]:bg-slate-100 dark:[&_th]:bg-slate-800 [&_th]:p-3 [&_th]:text-xs [&_th]:font-bold [&_th]:text-slate-800 dark:[&_th]:text-slate-100 [&_th]:border [&_th]:border-slate-200 dark:[&_th]:border-slate-700 [&_th]:text-left
+                  [&_td]:p-3 [&_td]:text-xs sm:[&_td]:text-sm [&_td]:border [&_td]:border-slate-200 dark:[&_td]:border-slate-700 [&_td]:text-slate-700 dark:[&_td]:text-slate-200"
               >
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{selectedGuideBody?.content || ''}</ReactMarkdown>
               </div>
@@ -1080,7 +1080,7 @@ export default function GeneticsGuide({
                         <HelpCircle size={19} className="text-indigo-600" />
                         <span>Kuis Uji Pemahaman Singkat</span>
                       </h3>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-300">
                         Jawab {quizQuestions.length} pertanyaan singkat di bawah ini untuk menguji pemahaman Anda.
                       </p>
                     </div>
@@ -1127,7 +1127,7 @@ export default function GeneticsGuide({
                                   onClick={() => setSelectedAnswers(prev => ({ ...prev, [q.id]: optIdx }))}
                                   className={`w-full text-left px-4 py-3 rounded-xl border text-xs transition-all flex items-center gap-3 cursor-pointer disabled:cursor-default ${btnClass}`}
                                 >
-                                  <span className="w-6 h-6 rounded-lg bg-black/5 flex items-center justify-center text-[11px] font-black shrink-0">
+                                  <span className="w-6 h-6 rounded-lg bg-black/5 dark:bg-white/10 flex items-center justify-center text-[11px] font-black shrink-0">
                                     {String.fromCharCode(65 + optIdx)}
                                   </span>
                                   <span>{opt}</span>

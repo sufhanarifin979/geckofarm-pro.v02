@@ -5,6 +5,7 @@ console.log("main.tsx: Module is loading...");
 
 import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import './index.css';
 
 console.log("main.tsx: All imports done, attempting to render...");
@@ -19,9 +20,11 @@ console.log("main.tsx: Root element found, calling createRoot...");
 
 createRoot(rootElement).render(
   <StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
+    <LanguageProvider>
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    </LanguageProvider>
   </StrictMode>,
 );
 

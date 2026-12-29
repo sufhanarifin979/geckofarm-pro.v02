@@ -1,4 +1,6 @@
+import { getJakartaDayKey } from '../constants/economyConfig';
 import { createInitialGameState, GameAction, reduceGameAction } from '../engine/gameReducer';
+import { syncMarketState } from '../engine/marketGenerator';
 import { applyTimeTicks } from '../engine/timers';
 import { GameActionResult, GameSaveState, IntegrityEnvelope } from '../types';
 import { IGameRepository } from './gameRepository';
@@ -147,10 +149,22 @@ export class LocalGameRepository implements IGameRepository {
         }
       }
 
-      const synced = applyTimeTicks(resolvedState, nowMs);
+      const dayKey = getJakartaDayKey(nowMs);
+      let synced = applyTimeTicks(resolvedState, nowMs, (s, newDayKey) => {
+        const res = syncMarketState(s.market, s.uid, newDayKey, nowMs);
+        return res.changed ? { ...s, market: res.market } : s;
+      });
+      const marketSync = syncMarketState(synced.market, synced.uid, dayKey, nowMs);
+      if (marketSync.changed) {
+        synced = {
+          ...synced,
+          market: marketSync.market
+        };
+      }
       if (
         checksumMismatch ||
         migration.requiresSave ||
+        marketSync.changed ||
         synced.revision !== resolvedState.revision ||
         synced.economy.energyDayKey !== resolvedState.economy.energyDayKey
       ) {

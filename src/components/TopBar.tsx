@@ -1,9 +1,9 @@
-import { Bell, User as UserIcon, Settings, Edit2, Menu, ChevronLeft, Crown, Download, Sun, Moon } from 'lucide-react';
+import { Bell, User as UserIcon, Settings, Edit2, Menu, ChevronLeft, Crown, Download } from 'lucide-react';
 import { UserProfile } from '../types';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useNotifications } from '../context/NotificationContext';
-import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import NotificationCenter from './NotificationCenter';
 
 interface TopBarProps {
@@ -18,7 +18,7 @@ export default function TopBar({ profile, isSidebarCollapsed, onToggleSidebar, o
   const [showInstallBtn, setShowInstallBtn] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const { unreadCount } = useNotifications();
-  const { resolvedTheme, toggleLightDark } = useTheme();
+  const { t } = useLanguage();
 
   useEffect(() => {
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -60,38 +60,27 @@ export default function TopBar({ profile, isSidebarCollapsed, onToggleSidebar, o
         </button>
 
         <div className="min-w-0">
-          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5 ml-1 truncate max-w-[120px] sm:max-w-none">
-            {profile?.subscription === 'premium' ? "Professional Manager" : "Free Registry"}
+          <h2 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5 ml-1 truncate max-w-[180px] sm:max-w-none">
+            {profile?.subscription === 'premium' ? t('topbar.manager') : t('topbar.freeRegistry')}
           </h2>
           <div className="flex items-center gap-2">
-            <span className="text-base font-black text-slate-800 tracking-tight uppercase px-1 truncate max-w-[150px] sm:max-w-none">
-              {profile?.farmName || "My Farm"}
+            <span className="text-base font-black text-slate-800 tracking-tight uppercase px-1 truncate max-w-[180px] sm:max-w-none">
+              {profile?.farmName || t('topbar.defaultFarm')}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 ml-auto shrink-0 transition-all">
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto shrink-0 transition-all">
         {showInstallBtn && (
           <button
             onClick={handleInstallClick}
             className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-slate-200 hover:bg-slate-800 active:scale-95 transition-all whitespace-nowrap"
           >
             <Download size={14} className="shrink-0" />
-            <span className="hidden xs:inline">Install</span>
+            <span className="hidden xs:inline">{t('topbar.install')}</span>
           </button>
         )}
-
-        {/* Quick Light / Dark Mode Toggle */}
-        <button
-          type="button"
-          onClick={toggleLightDark}
-          className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 shadow-sm text-slate-600 hover:text-emerald-500 hover:border-emerald-200 hover:shadow-md active:scale-95 transition-all cursor-pointer"
-          title={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          aria-label={resolvedTheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        >
-          {resolvedTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
 
         {/* Smart Reminder / Notification Bell */}
         <div className="relative">
@@ -99,7 +88,7 @@ export default function TopBar({ profile, isSidebarCollapsed, onToggleSidebar, o
             id="notif-bell-button"
             onClick={() => setIsNotifOpen(true)}
             className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 shadow-sm text-slate-600 hover:text-emerald-500 hover:border-emerald-200 hover:shadow-md active:scale-95 transition-all relative"
-            title="Open Notification Center"
+            title={t('topbar.notifications')}
           >
             <Bell size={18} />
             {unreadCount > 0 && (

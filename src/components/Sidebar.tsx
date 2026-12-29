@@ -20,6 +20,7 @@ import {
 import { signOut } from '../lib/firebase';
 import { UserProfile } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface SidebarProps {
   profile: UserProfile | null;
@@ -50,6 +51,7 @@ export default function Sidebar({
   onInstall 
 }: SidebarProps) {
   const location = useLocation();
+  const { t } = useLanguage();
 
   const [onboardingHighlightPath, setOnboardingHighlightPath] = useState<string | null>(null);
 
@@ -66,41 +68,41 @@ export default function Sidebar({
 
   const sections = [
     {
-      title: 'General',
+      title: t('sidebar.section.general'),
       items: [
-        { path: '/', label: 'Overview', icon: LayoutDashboard },
-        { path: '/registry', label: 'Registry', icon: BookOpen },
-        { path: '/finance', label: 'Finance', icon: Banknote },
+        { path: '/', label: t('sidebar.nav.overview'), icon: LayoutDashboard },
+        { path: '/registry', label: t('sidebar.nav.registry'), icon: BookOpen },
+        { path: '/finance', label: t('sidebar.nav.finance'), icon: Banknote },
       ]
     },
     {
-      title: 'Breeding',
+      title: t('sidebar.section.breeding'),
       items: [
-        { path: '/breeding', label: 'Pairs', icon: Heart },
-        { path: '/incubator', label: 'Incubator', icon: Box },
+        { path: '/breeding', label: t('sidebar.nav.pairs'), icon: Heart },
+        { path: '/incubator', label: t('sidebar.nav.incubator'), icon: Box },
       ]
     },
     {
-      title: 'System',
+      title: t('sidebar.section.system'),
       items: [
-        { path: '/knowledge', label: 'Knowledge', icon: BookOpen },
-        { path: '/morph-calculator', label: 'Genetic Calc', icon: Calculator },
-        { path: '/export', label: 'Data Export', icon: Download },
+        { path: '/knowledge', label: t('sidebar.nav.knowledge'), icon: BookOpen },
+        { path: '/morph-calculator', label: t('sidebar.nav.geneticCalc'), icon: Calculator },
+        { path: '/export', label: t('sidebar.nav.dataExport'), icon: Download },
       ]
     },
     {
-      title: 'Simulation',
+      title: t('sidebar.section.simulation'),
       items: [
-        { path: '/game', label: 'Farm Sim', icon: Gamepad2 },
+        { path: '/game', label: t('sidebar.nav.farmSim'), icon: Gamepad2 },
       ]
     }
   ];
 
   if (profile?.email === 'sufhan.arifin979@gmail.com') {
     sections.push({
-      title: 'Administration',
+      title: t('sidebar.section.admin'),
       items: [
-        { path: '/admin', label: 'Admin Console', icon: ShieldCheck },
+        { path: '/admin', label: t('sidebar.nav.adminConsole'), icon: ShieldCheck },
       ]
     });
   }
@@ -159,7 +161,7 @@ export default function Sidebar({
                   <span className="text-slate-100 font-bold text-sm tracking-tight whitespace-nowrap leading-none">
                     Gecko Farm <span className="text-emerald-500 font-black ml-0.5">PRO</span>
                   </span>
-                  <span className="text-[8px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">Farm Management</span>
+                  <span className="text-[8px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">{t('sidebar.subtitle')}</span>
                 </motion.div>
               )}
             </div>
@@ -238,7 +240,7 @@ export default function Sidebar({
                 <span className={`text-[8px] font-black uppercase tracking-[0.2em] px-1.5 py-0.5 rounded-lg ${
                   profile?.subscription === 'premium' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-800 text-slate-500'
                 }`}>
-                  {profile?.subscription === 'premium' ? 'Premium' : 'Free'}
+                  {profile?.subscription === 'premium' ? t('common.premium') : t('common.free')}
                 </span>
                 <span className="text-[10px] text-slate-400 font-bold tracking-tight">
                   {profile?.geckoCount || 0}/{profile?.planLimit || 10}
@@ -265,7 +267,7 @@ export default function Sidebar({
                   animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -10 : 0 }}
                   className={`font-black tracking-widest text-[10px] uppercase ml-3.5 ${isCollapsed ? 'hidden' : 'block'}`}
                 >
-                  Install App
+                  {t('sidebar.nav.installApp')}
                 </motion.span>
               </button>
             )}
@@ -291,7 +293,7 @@ export default function Sidebar({
                 animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -10 : 0 }}
                 className={`font-bold tracking-tight whitespace-nowrap ml-3.5 text-[13px] ${isCollapsed ? 'hidden' : 'block'}`}
               >
-                Help Center
+                {t('sidebar.nav.helpCenter')}
               </motion.span>
             </Link>
 
@@ -316,13 +318,13 @@ export default function Sidebar({
                 animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -10 : 0 }}
                 className={`font-bold tracking-tight whitespace-nowrap ml-3.5 text-[13px] ${isCollapsed ? 'hidden' : 'block'}`}
               >
-                Settings
+                {t('sidebar.nav.settings')}
               </motion.span>
             </Link>
 
             <button
               onClick={() => {
-                if (window.confirm('Are you sure you want to exit the application?')) {
+                if (window.confirm(t('sidebar.exitConfirm'))) {
                   window.close();
                   // Fallback for browsers that don't allow window.close()
                   window.location.href = "about:blank";
@@ -336,7 +338,7 @@ export default function Sidebar({
                 animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -10 : 0 }}
                 className={`font-bold tracking-tight whitespace-nowrap ml-3.5 text-[13px] ${isCollapsed ? 'hidden' : 'block'}`}
               >
-                Exit
+                {t('sidebar.nav.exit')}
               </motion.span>
             </button>
           </div>

@@ -128,8 +128,9 @@ export const ECONOMY_CONFIG = {
   pairingEnergyCost: 2,
   quizEnergyCost: 1,
   marketRefreshEnergyCost: 0,
-  marketRefreshCoinCost: 5,
-  marketRefreshLimitPerDay: 1,
+  marketRefreshBaseCosts: [2, 5] as readonly number[],
+  marketRefreshIncrementAfterBase: 5,
+  marketRefreshResetMs: 24 * HOUR,
   maxQuizPerDay: 3,
 
   // XP & Leveling
@@ -199,6 +200,21 @@ export const ECONOMY_CONFIG = {
 
 export function xpRequiredForLevel(level: number): number {
   return Math.round(120 + (level - 1) * 90 + Math.pow(level - 1, 1.4) * 35);
+}
+
+/**
+ * Progressive Market refresh cost within a 24-hour cycle:
+ * 1st refresh = 2 Coin, 2nd = 5 Coin, 3rd = 10 Coin, 4th = 15 Coin, (+5 each step).
+ */
+export function getMarketRefreshCost(usedRefreshes: number): number {
+  const safeCount = Math.max(0, Math.floor(usedRefreshes));
+  const baseCosts = ECONOMY_CONFIG.marketRefreshBaseCosts;
+  if (safeCount < baseCosts.length) {
+    return baseCosts[safeCount];
+  }
+  const lastBase = baseCosts[baseCosts.length - 1];
+  const extraSteps = safeCount - baseCosts.length + 1;
+  return lastBase + extraSteps * ECONOMY_CONFIG.marketRefreshIncrementAfterBase;
 }
 
 export function getJakartaDayKey(timestampMs: number): string {

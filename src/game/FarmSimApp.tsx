@@ -93,7 +93,7 @@ export default function FarmSimApp({ profile }: FarmSimAppProps) {
         <Route path="breeding" element={<GameBreedingPage state={state} nowMs={nowMs} dispatch={dispatch} />} />
         <Route path="incubator" element={<GameIncubatorPage state={state} nowMs={nowMs} dispatch={dispatch} />} />
         <Route path="dex" element={<GameDexPage state={state} />} />
-        <Route path="shop" element={<GameShopPage state={state} dispatch={dispatch} />} />
+        <Route path="shop" element={<GameShopPage state={state} nowMs={nowMs} dispatch={dispatch} />} />
         <Route path="missions" element={<GameMissionsPage state={state} dispatch={dispatch} />} />
         <Route path="activity" element={<GameActivityLogPage state={state} />} />
         <Route path="*" element={<Navigate to="/game" replace />} />

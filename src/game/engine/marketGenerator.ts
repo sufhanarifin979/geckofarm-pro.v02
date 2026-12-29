@@ -2,7 +2,7 @@ import { ECONOMY_CONFIG } from '../constants/economyConfig';
 import { createGeckoFromGenotype } from '../genetics/breedingRoller';
 import { createEmptyAlleles } from '../genetics/lociRegistry';
 import { createBaselinePolygenic } from '../genetics/polygenicEngine';
-import { AlleleCount, VirtualGecko, VirtualMarketListing, VirtualMarketPricingMeta, VirtualSex } from '../types';
+import { AlleleCount, GameSaveState, VirtualGecko, VirtualMarketListing, VirtualMarketPricingMeta, VirtualSex } from '../types';
 
 function hashString(str: string): number {
   let h = 2166136261;
@@ -162,4 +162,68 @@ export function generateDailyMarket(
   }
 
   return listings;
+}
+
+/**
+ * Keeps market listings at exactly ECONOMY_CONFIG.marketListingsPerDay (6),
+ * rotates listings when dayKey advances, and resets progressive refresh cost
+ * back to step 0 (2 Coin) once 24 hours have passed since the first refresh.
+ */
+export function syncMarketState(
+  market: GameSaveState['market'],
+  uid: string,
+  dayKey: string,
+  nowMs: number
+): { market: GameSaveState['market']; changed: boolean } {
+  let changed = false;
+  let refreshCount = Math.max(0, Math.floor(market.refreshCount ?? 0));
+  let refreshResetAtMs =
+    typeof market.refreshResetAtMs === 'number' && Number.isFinite(market.refreshResetAtMs) && market.refreshResetAtMs > 0
+      ? market.refreshResetAtMs
+      : undefined;
+
+  if (refreshResetAtMs !== undefined && nowMs >= refreshResetAtMs) {
+    refreshCount = 0;
+    refreshResetAtMs = undefined;
+    changed = true;
+  } else if (refreshCount > 0 && refreshResetAtMs === undefined) {
+    refreshResetAtMs = nowMs + ECONOMY_CONFIG.marketRefreshResetMs;
+    changed = true;
+  } else if (refreshCount === 0 && refreshResetAtMs !== undefined) {
+    refreshResetAtMs = undefined;
+    changed = true;
+  }
+
+  let nextDayKey = market.dayKey;
+  let nextListings = Array.isArray(market.listings) ? market.listings : [];
+
+  if (nextDayKey !== dayKey) {
+    nextDayKey = dayKey;
+    nextListings = generateDailyMarket(uid, dayKey, nowMs, refreshCount);
+    changed = true;
+  } else if (nextListings.length < ECONOMY_CONFIG.marketListingsPerDay) {
+    const regenerated = generateDailyMarket(uid, dayKey, nowMs, refreshCount);
+    const existingIds = new Set(nextListings.map(l => l.id));
+    const extras = regenerated
+      .filter(l => !existingIds.has(l.id))
+      .slice(0, ECONOMY_CONFIG.marketListingsPerDay - nextListings.length);
+    if (extras.length > 0) {
+      nextListings = [...nextListings, ...extras];
+      changed = true;
+    }
+  }
+
+  if (!changed) {
+    return { market, changed: false };
+  }
+
+  return {
+    market: {
+      dayKey: nextDayKey,
+      listings: nextListings,
+      refreshCount,
+      ...(refreshResetAtMs !== undefined ? { refreshResetAtMs } : {})
+    },
+    changed: true
+  };
 }

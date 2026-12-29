@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { signInWithGoogle } from '../lib/firebase';
-import { LogIn, Loader2 } from 'lucide-react';
+import { LogIn, Loader2, Globe } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Auth() {
+  const { language, setLanguage, t } = useLanguage();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const handleLogin = async () => {
@@ -40,15 +42,33 @@ export default function Auth() {
       if (error?.code === 'auth/popup-closed-by-user') {
         // Just reset state, user closed it.
       } else if (error?.code === 'auth/network-request-failed') {
-        alert("Koneksi internet bermasalah. Periksa jaringan Anda.");
+        alert(t('auth.networkError'));
       } else if (error?.code === 'auth/internal-error') {
-        alert("Terjadi kesalahan internal. Silakan muat ulang halaman.");
+        alert(t('auth.internalError'));
       }
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
+    <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
+      <div className="fixed top-4 right-4 z-20 flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200 shadow-sm">
+        <Globe size={14} className="text-slate-400 ml-1.5 mr-0.5" />
+        {(['en', 'id'] as const).map(code => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLanguage(code)}
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+              language === code
+                ? 'bg-emerald-500 text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            {code.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -70,7 +90,7 @@ export default function Auth() {
           </div>
         </div>
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Gecko Farm Pro</h1>
-        <p className="text-gray-500 mb-8">Management System Profesional untuk Peternak Leopard Gecko</p>
+        <p className="text-gray-500 mb-8">{t('auth.tagline')}</p>
         
         <button
           onClick={handleLogin}
@@ -85,18 +105,18 @@ export default function Auth() {
           {isLoggingIn ? (
             <div className="flex items-center gap-2">
               <Loader2 className="w-5 h-5 animate-spin" />
-              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider animate-pulse">Menghubungkan...</span>
+              <span className="text-xs text-slate-400 font-bold uppercase tracking-wider animate-pulse">{t('auth.connecting')}</span>
             </div>
           ) : (
             <>
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
-              <span>Masuk dengan Google</span>
+              <span>{t('auth.googleSignIn')}</span>
             </>
           )}
         </button>
         
         <p className="mt-8 text-xs text-gray-400">
-          Dengan masuk, Anda menyetujui Ketentuan Layanan kami.
+          {t('auth.terms')}
         </p>
       </motion.div>
     </div>

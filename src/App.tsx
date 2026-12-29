@@ -23,6 +23,7 @@ import Auth from './components/Auth';
 import PublicProfile from './components/PublicProfile';
 import { GeckoProvider } from './GeckoProvider';
 import { NotificationProvider } from './context/NotificationContext';
+import { useLanguage } from './context/LanguageContext';
 import MigrationBanner from './components/MigrationBanner';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -43,6 +44,7 @@ const PageTransition = ({ children }: { children: React.ReactNode }) => (
 );
 
 export default function App() {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [profileState, setProfileState] = useState<UserProfile | null>(null);
   const [quotaWarning, setQuotaWarning] = useState(false);
@@ -288,17 +290,17 @@ export default function App() {
             </div>
             
             <h3 className="font-bold text-slate-800 text-sm mb-1">
-              Koneksi Melambat
+              {t('app.slowTitle')}
             </h3>
             
             <p className="text-slate-500 text-xs leading-relaxed mb-4">
-              Aplikasi memerlukan waktu lebih lama dari biasanya untuk memuat. Silakan periksa jaringan internet Anda atau coba muat ulang halaman.
+              {t('app.slowDesc')}
             </p>
 
             {hasError && (
               <div className="w-full mb-4 p-3 bg-rose-50 border border-rose-100 rounded-2xl text-rose-700 text-left text-[11px] leading-relaxed">
-                <strong className="block text-rose-800 mb-0.5">⚠️ Masalah Terdeteksi:</strong> 
-                {isAdmin ? hasError : "Koneksi ke server sedang mengalami gangguan sementara atau sedang dalam pemeliharaan berkala."}
+                <strong className="block text-rose-800 mb-0.5">⚠️ {t('app.issueDetected')}</strong> 
+                {isAdmin ? hasError : t('app.genericServerIssue')}
               </div>
             )}
             
@@ -306,7 +308,7 @@ export default function App() {
               onClick={() => window.location.reload()} 
               className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-sans font-bold rounded-2xl transition-all text-xs flex items-center justify-center gap-1 shadow-lg shadow-emerald-600/10 active:scale-[0.98]"
             >
-              Coba Muat Ulang Halaman
+              {t('app.reloadPage')}
             </button>
           </div>
         )}
@@ -367,8 +369,8 @@ export default function App() {
                         <div className="mx-4 mt-4 p-4 bg-slate-50 border border-slate-200 text-slate-700 rounded-2xl text-xs sm:text-sm font-medium flex items-center gap-3 shadow-sm flex-shrink-0">
                           <span className="text-xl">🛠️</span>
                           <div className="flex-1">
-                            <p className="font-bold text-slate-800">Sistem Sedang Dioptimalkan (Under Maintenance)</p>
-                            <p className="text-slate-600 font-normal mt-0.5">Kami sedang melakukan pemeliharaan dan optimalisasi sistem secara berkala untuk kenyamanan Anda. Aplikasi tetap dapat digunakan dalam mode performa hemat.</p>
+                            <p className="font-bold text-slate-800">{t('app.maintenanceTitle')}</p>
+                            <p className="text-slate-600 font-normal mt-0.5">{t('app.maintenanceDesc')}</p>
                             <div className="mt-2.5">
                               <a 
                                 href="https://console.firebase.google.com/project/gen-lang-client-0198477376/firestore/databases/ai-studio-c37de128-66ef-4b94-b973-3bcd1099a28c/data?openUpgradeDialog=true" 
@@ -376,7 +378,7 @@ export default function App() {
                                 rel="noopener noreferrer"
                                 className="text-xs text-blue-600 hover:underline font-semibold"
                               >
-                                Buka Konsol Database
+                                {t('app.openDatabaseConsole')}
                               </a>
                             </div>
                           </div>

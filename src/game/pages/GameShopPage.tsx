@@ -14,7 +14,7 @@ import {
   Zap,
   X
 } from 'lucide-react';
-import { ECONOMY_CONFIG } from '../constants/economyConfig';
+import { ECONOMY_CONFIG, getMarketRefreshCost } from '../constants/economyConfig';
 import { FARM_UPGRADES, SHOP_ITEMS } from '../constants/shopItems';
 import {
   GameAction,
@@ -22,6 +22,7 @@ import {
   getUpgradeCost,
   getUpgradeLevel
 } from '../engine/gameReducer';
+import { formatDuration } from '../engine/timers';
 import { makeActionId } from '../hooks/useGameEngine';
 import { GameActionResult, GameSaveState, ShopItemDefinition } from '../types';
 import GeckoAvatar from '../components/GeckoAvatar';
@@ -38,6 +39,7 @@ type ShopCategoryTab =
 
 interface GameShopPageProps {
   state: GameSaveState;
+  nowMs: number;
   dispatch: (action: GameAction, opts?: { silent?: boolean; sound?: 'pop' | 'chime' | 'soft' | 'crystal' }) => Promise<GameActionResult | null>;
 }
 
@@ -135,7 +137,7 @@ function ItemVisual({ item }: { item: ShopItemDefinition }) {
   );
 }
 
-export default function GameShopPage({ state, dispatch }: GameShopPageProps) {
+export default function GameShopPage({ state, nowMs, dispatch }: GameShopPageProps) {
   const [tab, setTab] = useState<ShopCategoryTab>('food');
   const [pendingPurchase, setPendingPurchase] = useState<PendingPurchase | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -495,18 +497,32 @@ export default function GameShopPage({ state, dispatch }: GameShopPageProps) {
 
       {/* 8. Daily Breeder Market Tab */}
       {tab === 'market' && (() => {
-        const usedRefreshes = state.market.refreshCount ?? 0;
-        const refreshesLeft = Math.max(0, ECONOMY_CONFIG.marketRefreshLimitPerDay - usedRefreshes);
-        const refreshCost = ECONOMY_CONFIG.marketRefreshCoinCost;
+        const rawResetAtMs = state.market.refreshResetAtMs;
+        const cycleExpired = typeof rawResetAtMs === 'number' && nowMs >= rawResetAtMs;
+        const usedRefreshes = cycleExpired ? 0 : Math.max(0, state.market.refreshCount ?? 0);
+        const refreshCost = getMarketRefreshCost(usedRefreshes);
+        const nextRefreshCost = getMarketRefreshCost(usedRefreshes + 1);
+        const remainingResetMs =
+          !cycleExpired && typeof rawResetAtMs === 'number'
+            ? Math.max(0, rawResetAtMs - nowMs)
+            : 0;
         const enoughCoinsForRefresh = state.economy.coins >= refreshCost;
-        const canRefreshMarket = !isRefreshing && refreshesLeft > 0 && enoughCoinsForRefresh;
+        const canRefreshMarket = !isRefreshing && enoughCoinsForRefresh;
 
         return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-600 tabular-nums">
-              Rotasi harian WIB ({state.market.dayKey}) · Tepat {state.market.listings.length} gecko Adult · Sisa refresh: {refreshesLeft}/{ECONOMY_CONFIG.marketRefreshLimitPerDay} · Sisa slot rack: {state.farm.rackSlots - Object.keys(state.geckos).length}.
-            </p>
+            <div className="space-y-0.5">
+              <p className="text-xs text-slate-600 tabular-nums">
+                Rotasi harian WIB ({state.market.dayKey}) · Tepat {state.market.listings.length} gecko Adult · Sisa slot rack: {state.farm.rackSlots - Object.keys(state.geckos).length}.
+              </p>
+              <p className="text-[11px] text-slate-500 tabular-nums">
+                Refresh ke-{usedRefreshes + 1}: <strong className="text-slate-700">{refreshCost} Coin</strong> (berikutnya {nextRefreshCost} Coin)
+                {remainingResetMs > 0
+                  ? ` · Reset ke 2 Coin dalam ${formatDuration(remainingResetMs)}`
+                  : ' · Reset kembali ke 2 Coin otomatis 24 jam setelah refresh pertama'}
+              </p>
+            </div>
             <button
               type="button"
               disabled={!canRefreshMarket}
@@ -518,11 +534,9 @@ export default function GameShopPage({ state, dispatch }: GameShopPageProps) {
               }`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              {refreshesLeft <= 0
-                ? `Refresh Habis (0/${ECONOMY_CONFIG.marketRefreshLimitPerDay})`
-                : !enoughCoinsForRefresh
-                  ? `Coin Kurang (${refreshCost} Coin)`
-                  : `Refresh (${refreshCost} Coin)`}
+              {!enoughCoinsForRefresh
+                ? `Coin Kurang (${refreshCost} Coin)`
+                : `Refresh (${refreshCost} Coin)`}
             </button>
           </div>
 

@@ -361,6 +361,7 @@ export interface GameSaveState {
     dayKey: string;
     listings: VirtualMarketListing[];
     refreshCount?: number;
+    refreshResetAtMs?: number;
   };
 
   // Idempotency ring buffer (reused for server-authoritative Phase 2)

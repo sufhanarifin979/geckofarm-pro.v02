@@ -29,6 +29,7 @@ import { cn } from '../lib/utils';
 import { resolveMorph } from '../lib/morphResolver';
 import { UserProfile } from '../types';
 import { isSubscriptionActive } from '../lib/subscriptionUtils';
+import { useLanguage } from '../context/LanguageContext';
 import PremiumModal from './PremiumModal';
 import { 
   VISUAL_TRAITS, 
@@ -107,6 +108,7 @@ interface MorphCalculatorProps {
 }
 
 export default function MorphCalculator({ profile }: MorphCalculatorProps) {
+  const { t } = useLanguage();
   const location = useLocation();
   const [activeSpecies, setActiveSpecies] = useState<'Leopard Gecko' | 'African Fat-Tailed Gecko'>('Leopard Gecko');
   const [sire, setSire] = useState<GeneticState>({ visual: [], hets: [], visualTraits: [], patternTraits: [], traitLevels: {} });
@@ -402,8 +404,8 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
     <div className="space-y-8 animate-in fade-in duration-500 overflow-hidden pb-20 max-w-5xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Morph Calculator Pro</h1>
-          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-3">Professional Breeder-Grade Inheritance Calculator.</p>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{t('calc.title')}</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mb-3">{t('calc.subtitle')}</p>
           
           {/* Species Toggle */}
           <div className="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm shrink-0 w-fit">
@@ -428,14 +430,14 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
             className="flex items-center justify-center gap-2 px-4 py-3 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-600 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300 transition-all shadow-sm border border-emerald-200 dark:border-emerald-500/30 group h-fit"
           >
             <GraduationCap className="w-4 h-4 text-emerald-600 group-hover:text-white transition-colors" />
-            Panduan Genetika
+            {t('calc.guideLink')}
           </Link>
           <Link 
             to="/knowledge?tab=encyclopedia" 
             className="flex items-center justify-center gap-2 px-4 py-3 bg-white dark:bg-slate-900 hover:bg-emerald-500 hover:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 transition-all shadow-sm border border-slate-200 dark:border-slate-800 hover:border-emerald-400 group h-fit"
           >
             <BookOpen className="w-4 h-4 text-emerald-500 group-hover:text-white transition-colors" />
-            Ensiklopedia
+            {t('calc.encyclopediaLink')}
           </Link>
         </div>
       </div>
@@ -443,9 +445,7 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
       {highlightAiMode && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-xs text-emerald-900">
           <Sparkles size={18} className="text-emerald-600 shrink-0" />
-          <span>
-            Pilih gen untuk <strong>Indukan Jantan (Sire)</strong> dan <strong>Indukan Betina (Dam)</strong> di bawah, lalu klik tombol <strong>Breeder AI Analysis</strong> untuk mengevaluasi proyek pasangan Anda.
-          </span>
+          <span>{t('calc.aiHintSireDam')}</span>
         </div>
       )}
 
@@ -468,7 +468,7 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
             <div className="p-2 bg-emerald-500 rounded-xl group-hover:rotate-180 transition-transform duration-500">
               <RefreshCw className="w-4 h-4 text-white" />
             </div>
-            Kalkulasi Probabilitas
+            {t('calc.calculateProb')}
           </button>
 
           <button 
@@ -692,6 +692,7 @@ export default function MorphCalculator({ profile }: MorphCalculatorProps) {
 }
 
 function ParentCard({ parent, type, onClick }: { parent: GeneticState; type: string; onClick: () => void }) {
+  const { t } = useLanguage();
   const total = parent.visual.length + parent.hets.length + parent.visualTraits.length + parent.patternTraits.length;
 
   return (
@@ -703,8 +704,8 @@ function ParentCard({ parent, type, onClick }: { parent: GeneticState; type: str
     >
       <div className="flex items-center justify-between mb-6">
         <div>
-          <span className={`text-[10px] font-black uppercase tracking-widest ${type === 'Sire' ? 'text-blue-500' : 'text-pink-500'}`}>{type} Parent</span>
-          <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase leading-none">Indukan {type === 'Sire' ? 'Jantan' : 'Betina'}</h4>
+          <span className={`text-[10px] font-black uppercase tracking-widest ${type === 'Sire' ? 'text-blue-500' : 'text-pink-500'}`}>{type === 'Sire' ? t('calc.sireParent') : t('calc.damParent')}</span>
+          <h4 className="text-2xl font-black text-slate-900 dark:text-white uppercase leading-none">{type === 'Sire' ? t('calc.sireTitle') : t('calc.damTitle')}</h4>
         </div>
         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${type === 'Sire' ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'bg-pink-500 text-white shadow-lg shadow-pink-500/20'}`}>
           {type === 'Sire' ? <Zap size={24} /> : <Dna size={24} />}
@@ -715,7 +716,7 @@ function ParentCard({ parent, type, onClick }: { parent: GeneticState; type: str
         {total === 0 ? (
           <div className="flex flex-col items-center justify-center w-full h-full opacity-30 mt-4">
             <Plus size={24} className="mb-2" />
-            <span className="text-[10px] font-black uppercase tracking-widest">Select Genetics</span>
+            <span className="text-[10px] font-black uppercase tracking-widest">{t('calc.selectGenetics')}</span>
           </div>
         ) : (
           <>

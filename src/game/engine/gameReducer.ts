@@ -1,4 +1,4 @@
-import { ECONOMY_CONFIG, getActiveTimerConfig, getJakartaDayKey, xpRequiredForLevel } from '../constants/economyConfig';
+import { ECONOMY_CONFIG, getActiveTimerConfig, getJakartaDayKey, getMarketRefreshCost, xpRequiredForLevel } from '../constants/economyConfig';
 import { ACHIEVEMENTS, DAILY_MISSIONS } from '../constants/missions';
 import { QUIZ_POOL } from '../constants/quizPool';
 import { BOOSTER_REDUCTION_MS_MAP, BoosterItemId, FARM_UPGRADES, SHOP_ITEM_MAP } from '../constants/shopItems';
@@ -15,7 +15,7 @@ import {
   VirtualClutch,
   VirtualGecko
 } from '../types';
-import { generateDailyMarket } from './marketGenerator';
+import { generateDailyMarket, syncMarketState } from './marketGenerator';
 import {
   applyTimeTicks,
   getEggHatchAtMs,
@@ -408,14 +408,10 @@ export function reduceGameAction(
   const safeNow = Math.max(nowMs, currentState.lastSeenNowMs || 0);
 
   // Sync timers & daily reset first
-  let state = applyTimeTicks(currentState, safeNow, (s, dayKey) => ({
-    ...s,
-    market: {
-      dayKey,
-      listings: generateDailyMarket(s.uid, dayKey, safeNow, 0),
-      refreshCount: 0
-    }
-  }));
+  let state = applyTimeTicks(currentState, safeNow, (s, newDayKey) => {
+    const syncedMarket = syncMarketState(s.market, s.uid, newDayKey, safeNow);
+    return syncedMarket.changed ? { ...s, market: syncedMarket.market } : s;
+  });
 
   // Idempotency guard (skip for passive SYNC_TIME)
   if (action.type !== 'SYNC_TIME' && state.processedActionIds.includes(action.actionId)) {
@@ -424,30 +420,13 @@ export function reduceGameAction(
 
   const dayKey = getJakartaDayKey(safeNow);
 
-  // Seamless upgrade for existing same-day saves created when market had < 6 listings
-  if (
-    state.market.dayKey === dayKey &&
-    state.market.listings.length < ECONOMY_CONFIG.marketListingsPerDay
-  ) {
-    const regenerated = generateDailyMarket(
-      state.uid,
-      dayKey,
-      safeNow,
-      state.market.refreshCount ?? 0
-    );
-    const existingIds = new Set(state.market.listings.map(l => l.id));
-    const extras = regenerated
-      .filter(l => !existingIds.has(l.id))
-      .slice(0, ECONOMY_CONFIG.marketListingsPerDay - state.market.listings.length);
-    if (extras.length > 0) {
-      state = {
-        ...state,
-        market: {
-          ...state.market,
-          listings: [...state.market.listings, ...extras]
-        }
-      };
-    }
+  // Ensure market always has 6 listings and respects the 24-hour refresh cost reset cycle
+  const marketSync = syncMarketState(state.market, state.uid, dayKey, safeNow);
+  if (marketSync.changed) {
+    state = {
+      ...state,
+      market: marketSync.market
+    };
   }
 
   switch (action.type) {
@@ -1446,16 +1425,8 @@ export function reduceGameAction(
     }
 
     case 'REFRESH_MARKET': {
-      const usedRefreshes = state.market.refreshCount ?? 0;
-      if (usedRefreshes >= ECONOMY_CONFIG.marketRefreshLimitPerDay) {
-        return {
-          ok: false,
-          error: `Batas refresh market harian (${ECONOMY_CONFIG.marketRefreshLimitPerDay}×/hari) sudah terpakai.`,
-          message: 'Refresh harian habis.',
-          state
-        };
-      }
-      const refreshCost = ECONOMY_CONFIG.marketRefreshCoinCost;
+      const usedRefreshes = Math.max(0, Math.floor(state.market.refreshCount ?? 0));
+      const refreshCost = getMarketRefreshCost(usedRefreshes);
       if (state.economy.coins < refreshCost) {
         return {
           ok: false,
@@ -1465,6 +1436,11 @@ export function reduceGameAction(
         };
       }
       const nextRefreshCount = usedRefreshes + 1;
+      const nextRefreshCost = getMarketRefreshCost(nextRefreshCount);
+      const nextRefreshResetAtMs =
+        usedRefreshes === 0 || !state.market.refreshResetAtMs
+          ? safeNow + ECONOMY_CONFIG.marketRefreshResetMs
+          : state.market.refreshResetAtMs;
       state = {
         ...state,
         economy: {
@@ -1475,14 +1451,15 @@ export function reduceGameAction(
         market: {
           dayKey,
           listings: generateDailyMarket(state.uid, dayKey, safeNow, nextRefreshCount),
-          refreshCount: nextRefreshCount
+          refreshCount: nextRefreshCount,
+          refreshResetAtMs: nextRefreshResetAtMs
         }
       };
       state = pushLog(
         state,
         createLog(
           'system',
-          `Daftar indukan Market virtual diperbarui (-${refreshCost} Coin).`,
+          `Daftar indukan Market virtual diperbarui (-${refreshCost} Coin, refresh berikutnya ${nextRefreshCost} Coin).`,
           -refreshCost,
           0,
           safeNow,
@@ -1490,7 +1467,11 @@ export function reduceGameAction(
         )
       );
       state = markActionProcessed(state, action.actionId, safeNow);
-      return { ok: true, message: `Market virtual berhasil di-refresh (-${refreshCost} Coin).`, state };
+      return {
+        ok: true,
+        message: `Market berhasil di-refresh (-${refreshCost} Coin). Refresh berikutnya: ${nextRefreshCost} Coin.`,
+        state
+      };
     }
 
     case 'ANSWER_QUIZ': {

@@ -18,16 +18,18 @@ import {
   BookOpen,
   RotateCw,
   GraduationCap,
-  Award
+  Award,
+  BarChart3
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import AdminEncyclopedia from './AdminEncyclopedia';
 import AdminGeneticsGuide from './AdminGeneticsGuide';
 import AdminGeneticsGlossary from './AdminGeneticsGlossary';
 import AdminClassEvaluations from './AdminClassEvaluations';
+import AdminAdStats from './AdminAdStats';
 
 export default function AdminPanel() {
-  const [activeTab, setActiveTab] = useState<'users' | 'encyclopedia' | 'guides' | 'glossary' | 'evaluations'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'ad-stats' | 'encyclopedia' | 'guides' | 'glossary' | 'evaluations'>('users');
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -281,6 +283,15 @@ export default function AdminPanel() {
              Members
            </button>
            <button 
+             onClick={() => setActiveTab('ad-stats')}
+             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
+               activeTab === 'ad-stats' ? 'bg-white dark:bg-slate-800 text-emerald-600 shadow-sm' : 'text-slate-400'
+             }`}
+           >
+             <BarChart3 size={14} />
+             Iklan &amp; Partner
+           </button>
+           <button 
              onClick={() => setActiveTab('encyclopedia')}
              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all cursor-pointer ${
                activeTab === 'encyclopedia' ? 'bg-white dark:bg-slate-800 text-emerald-600 shadow-sm' : 'text-slate-400'
@@ -466,6 +477,15 @@ export default function AdminPanel() {
                 </tbody>
               </table>
             </div>
+          </motion.div>
+        ) : activeTab === 'ad-stats' ? (
+          <motion.div
+            key="ad-stats-tab"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <AdminAdStats />
           </motion.div>
         ) : activeTab === 'encyclopedia' ? (
           <motion.div 
